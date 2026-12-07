@@ -52,7 +52,7 @@ export default function MenuPage() {
         <h1 className="text-2xl font-extrabold">Menyu</h1>
         {canEdit && (
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => setEditCategory({ emoji: "🍕", active: true })}>+ Bo&apos;lim</Button>
+            <Button variant="ghost" onClick={() => setEditCategory({ emoji: "🍢", active: true })}>+ Bo&apos;lim</Button>
             {categories.length > 0 && (
               <Button onClick={() => setEditProduct({ categoryId: categories[0]._id, sizes: [{ label: "", price: 0 }], available: true, description: "" })}>
                 + Mahsulot
@@ -150,7 +150,7 @@ export default function MenuPage() {
 
 function CategoryModal({ category, onClose, onSaved }: { category: Partial<Category>; onClose: () => void; onSaved: () => void }) {
   const [name, setName] = useState(category.name ?? "");
-  const [emoji, setEmoji] = useState(category.emoji ?? "🍕");
+  const [emoji, setEmoji] = useState(category.emoji ?? "🍢");
   const [active, setActive] = useState(category.active ?? true);
   const [error, setError] = useState("");
   const save = async () => {
@@ -166,7 +166,7 @@ function CategoryModal({ category, onClose, onSaved }: { category: Partial<Categ
       <div className="space-y-4">
         <div className="grid grid-cols-[80px_1fr] gap-3">
           <Label text="Emoji"><input value={emoji} onChange={(e) => setEmoji(e.target.value)} className={`${inputCls} text-center text-xl`} /></Label>
-          <Label text="Nomi"><input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="Masalan: Pitsalar" /></Label>
+          <Label text="Nomi"><input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="Masalan: Shashlik" /></Label>
         </div>
         <Toggle checked={active} onChange={setActive} label="Menyuda ko'rinadi" />
         <ErrorText text={error} />

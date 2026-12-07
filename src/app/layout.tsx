@@ -4,17 +4,17 @@ import "./globals.css";
 const SITE_URL = (process.env.APP_URL || "https://sohil-boyi.vercel.app").replace(/\/$/, "");
 const SITE_NAME = "Sohil bo'yi";
 const DESCRIPTION =
-  "Sohil bo'yi — issiq va yangi pitsa hamda fast food. Onlayn buyurtma bering, biz tez yetkazib beramiz. Telegramsiz ham, to'g'ridan-to'g'ri saytdan.";
+  "Sohil bo'yi — issiq shashlik, somsa va lavash. Onlayn buyurtma bering, biz tez yetkazib beramiz. Telegramsiz ham, to'g'ridan-to'g'ri saytdan.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — pitsa va fast food yetkazib berish`,
+    default: `${SITE_NAME} — shashlik, somsa va lavash yetkazib berish`,
     template: `%s — ${SITE_NAME}`,
   },
   description: DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: ["pitsa", "pizza", "fast food", "yetkazib berish", "Zafarobod", "Sohil bo'yi", "buyurtma", "online buyurtma"],
+  keywords: ["shashlik", "somsa", "lavash", "fast food", "yetkazib berish", "Zafarobod", "Sohil bo'yi", "buyurtma", "online buyurtma"],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
@@ -27,13 +27,13 @@ export const metadata: Metadata = {
     locale: "uz_UZ",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — pitsa va fast food yetkazib berish`,
+    title: `${SITE_NAME} — shashlik, somsa va lavash yetkazib berish`,
     description: DESCRIPTION,
     images: [{ url: "/icon-512.png", width: 512, height: 512, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary",
-    title: `${SITE_NAME} — pitsa va fast food yetkazib berish`,
+    title: `${SITE_NAME} — shashlik, somsa va lavash yetkazib berish`,
     description: DESCRIPTION,
     images: ["/icon-512.png"],
   },
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a2233",
+  themeColor: "#14100d",
   colorScheme: "dark",
 };
 

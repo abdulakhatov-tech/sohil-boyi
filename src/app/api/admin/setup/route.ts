@@ -39,7 +39,7 @@ export const POST = adminRoute(async () => {
   let menuButton = "web_app";
   let menuWarning: string | null = null;
   try {
-    await api.setChatMenuButton({ menu_button: { type: "web_app", text: "🍕 Menyu", web_app: { url: `${url}/app` } } });
+    await api.setChatMenuButton({ menu_button: { type: "web_app", text: "🍢 Menyu", web_app: { url: `${url}/app` } } });
   } catch (e) {
     menuWarning = e instanceof Error ? e.message : String(e);
     menuButton = "default";

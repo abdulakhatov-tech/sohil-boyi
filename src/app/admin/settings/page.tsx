@@ -90,7 +90,7 @@ export default function SettingsPage() {
       <Card className="space-y-3">
         <h2 className="font-bold">🤖 Telegram bot</h2>
         <p className="text-sm text-muted">
-          Saytni serverga joylagandan keyin bir marta bosing: webhook, chat pastidagi &quot;🍕 Menyu&quot; tugmasi va buyruqlar sozlanadi.
+          Saytni serverga joylagandan keyin bir marta bosing: webhook, chat pastidagi &quot;🍢 Menyu&quot; tugmasi va buyruqlar sozlanadi.
         </p>
         <Button variant="ghost" onClick={setup}>Botni ulash</Button>
         {setupMsg && <p className="whitespace-pre-line break-words text-sm">{setupMsg}</p>}

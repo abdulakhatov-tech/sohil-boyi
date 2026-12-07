@@ -5,7 +5,7 @@ const objectId = z.string().refine((v) => Types.ObjectId.isValid(v), "ID noto'g'
 
 export const categoryInput = z.object({
   name: z.string().trim().min(1, "Nomini kiriting").max(40),
-  emoji: z.string().trim().max(8).default("🍕"),
+  emoji: z.string().trim().max(8).default("🍢"),
   sort: z.number().int().optional(),
   active: z.boolean().optional(),
 });

@@ -7,11 +7,15 @@ import { dirname, join } from "node:path";
 const ROOT = join(import.meta.dirname, "..");
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#0e8c86"/>
-  <rect y="352" width="512" height="160" fill="#0b6f6a"/>
-  <path d="M28 372 q 36 -30 72 0 t 72 0 t 72 0 t 72 0 t 72 0 t 72 0" stroke="#f2d399" stroke-width="13" fill="none" stroke-linecap="round"/>
-  <path d="M28 410 q 36 -26 72 0 t 72 0 t 72 0 t 72 0 t 72 0 t 72 0" stroke="#2dd4bf" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.8"/>
-  <text x="256" y="292" text-anchor="middle" font-family="Georgia, 'Times New Roman', 'DejaVu Serif', serif" font-weight="700" font-size="232" fill="#f4fbfa" letter-spacing="6">RD</text>
+  <rect width="512" height="512" fill="#ff6a1a"/>
+  <rect y="356" width="512" height="156" fill="#e25600"/>
+  <text x="256" y="300" text-anchor="middle" font-family="'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-weight="800" font-size="236" fill="#1a120b" letter-spacing="2">RD</text>
+  <g>
+    <rect x="64" y="402" width="384" height="15" rx="7.5" fill="#2a1a0c"/>
+    <rect x="150" y="381" width="58" height="56" rx="13" fill="#7a3b16"/>
+    <rect x="227" y="381" width="58" height="56" rx="13" fill="#8f4a1a"/>
+    <rect x="304" y="381" width="58" height="56" rx="13" fill="#7a3b16"/>
+  </g>
 </svg>`;
 
 const targets = [

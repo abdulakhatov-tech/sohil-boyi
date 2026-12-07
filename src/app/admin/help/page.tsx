@@ -51,11 +51,11 @@ const SECTIONS: Section[] = [
   },
   {
     min: "admin",
-    icon: "🍕",
+    icon: "🍢",
     title: "Menyuni boshqarish",
     intro: "Kategoriya va taomlarni shu yerdan qo'shasiz, narx va chegirmani o'zgartirasiz.",
     steps: [
-      "Kategoriya qo'shish: «+» tugmasi → nomi (masalan «Pitsalar») va emoji.",
+      "Kategoriya qo'shish: «+» tugmasi → nomi (masalan «Shashlik») va emoji.",
       "Taom qo'shish: nomi, qisqa tavsif, o'lcham(lar) va har biriga narx, rasm (yuklash mumkin).",
       "Chegirma: taomga foiz (%) qo'ysangiz, chegirmali narx saytda va menyuda hamma joyda avtomatik ko'rinadi.",
       "Vaqtincha yashirish: taom yoki kategoriyani «faolsizlantirish» — o'chirmasdan menyudan olib turasiz.",
@@ -105,7 +105,7 @@ const SECTIONS: Section[] = [
       "Do'kon nomi, telefon, manzil, ish vaqti, Instagram, yetkazib berish narxi va minimal buyurtmani shu yerda o'zgartirasiz.",
       "🟢/🔴 Do'konni ochish/yopish: yopiq bo'lsa mijozlar menyuni ko'radi, lekin buyurtma bera olmaydi.",
       "Buyurtmalar guruhi ID: guruhda «/id» yozib olingan raqamni kiriting — yangi buyurtmalar o'sha guruhga tushadi.",
-      "«Botni ulash»: saytni serverga joylagandan keyin bir marta bosiladi (webhook va «🍕 Menyu» tugmasini sozlaydi).",
+      "«Botni ulash»: saytni serverga joylagandan keyin bir marta bosiladi (webhook va «🍢 Menyu» tugmasini sozlaydi).",
     ],
   },
 ];

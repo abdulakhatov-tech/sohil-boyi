@@ -4,13 +4,13 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Sohil bo'yi",
     short_name: "Sohil bo'yi",
-    description: "Issiq va yangi pitsa hamda fast food — onlayn buyurtma va yetkazib berish.",
+    description: "Issiq shashlik, somsa va lavash — onlayn buyurtma va yetkazib berish.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#0a2233",
-    theme_color: "#0a2233",
+    background_color: "#14100d",
+    theme_color: "#14100d",
     lang: "uz",
     categories: ["food", "shopping"],
     icons: [

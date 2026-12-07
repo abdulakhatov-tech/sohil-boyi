@@ -67,7 +67,7 @@ export function buildDiscountMessage(shopName: string, items: DiscountedItem[]):
 /** E'lon xabariga qo'shiladigan tugmalar: menyu havolasi + "voz kechish". */
 function promoKeyboard(): InlineKeyboard {
   return new InlineKeyboard()
-    .url("🍕 Buyurtma berish", `${appUrl()}/app`)
+    .url("🍢 Buyurtma berish", `${appUrl()}/app`)
     .row()
     .text("🔕 Bunday xabarlar kerak emas", "promo:off");
 }

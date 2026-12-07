@@ -91,7 +91,7 @@ export default function MiniApp() {
     if (t) {
       t.ready();
       t.expand();
-      try { t.setHeaderColor("#0a2233"); t.setBackgroundColor("#0a2233"); } catch { /* eski versiya */ }
+      try { t.setHeaderColor("#14100d"); t.setBackgroundColor("#14100d"); } catch { /* eski versiya */ }
       if (t.initDataUnsafe.user) setName(t.initDataUnsafe.user.first_name);
     }
     setCart(loadCart());
@@ -347,7 +347,7 @@ export default function MiniApp() {
     // Mahsulot oynasi ochiq bo'lsa, MainButton'ni o'sha oyna boshqaradi
     if (sheet) { tg.BackButton.show(); return; }
     if (mainButton) {
-      tg.MainButton.setParams({ text: mainButton.text, color: "#0e8c86", text_color: "#ffffff", is_active: !submitting, is_visible: true });
+      tg.MainButton.setParams({ text: mainButton.text, color: "#ff6a1a", text_color: "#ffffff", is_active: !submitting, is_visible: true });
     } else tg.MainButton.hide();
     if (view !== "menu" || sheet) tg.BackButton.show();
     else tg.BackButton.hide();
@@ -384,7 +384,7 @@ export default function MiniApp() {
           {/* Hero banner — ko'zga tashlanadigan, mijozni darhol tortadigan */}
           <section className="px-4 pt-4 md:px-6">
             <div className="relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/25 via-card to-ink p-5 shadow-xl shadow-brand/10 md:p-7">
-              <div className="pointer-events-none absolute -right-6 -top-6 text-[8rem] opacity-20 blur-[1px] md:text-[11rem]">🍕</div>
+              <div className="pointer-events-none absolute -right-6 -top-6 text-[8rem] opacity-20 blur-[1px] md:text-[11rem]">🍢</div>
               <div className="pointer-events-none absolute right-10 bottom-2 animate-float text-5xl opacity-30 md:text-6xl">🔥</div>
               <div className="relative max-w-lg">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/20 px-3 py-1 text-xs font-bold text-brand ring-1 ring-brand/40">
@@ -489,7 +489,7 @@ export default function MiniApp() {
             </div>
           )}
 
-          {categories.length === 0 && <Centered emoji="🍕" text="Menyu tez orada qo'shiladi" />}
+          {categories.length === 0 && <Centered emoji="🍢" text="Menyu tez orada qo'shiladi" />}
 
           {anyFilter ? (
             /* Filtrlangan natijalar — tekis grid */
@@ -497,7 +497,7 @@ export default function MiniApp() {
               <Centered emoji="🔍" text="Bu filtrlar bo'yicha taom topilmadi" action={{ label: "Filtrlarni tozalash", onClick: clearFilters }} />
             ) : (
               <section className="animate-fade px-4 pt-5 md:px-6">
-                <div className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
                   {filtered.map((p) => (
                     <ProductCard
                       key={p.id}
@@ -537,7 +537,7 @@ export default function MiniApp() {
               {categories.map((c) => (
                 <section key={c.id} className="px-4 pt-6 md:px-6">
                   <h2 className="mb-3 text-xl font-extrabold md:text-2xl">{c.emoji} {c.name}</h2>
-                  <div className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-2">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
                     {c.products.map((p) => (
                       <ProductCard
                         key={p.id}
@@ -567,7 +567,7 @@ export default function MiniApp() {
               <div className="space-y-3">
                 {lines.map((l) => (
                   <div key={`${l.productId}-${l.sizeIndex}`} className="flex items-center gap-3 rounded-2xl bg-card p-3">
-                    <Thumb src={l.product.image} emoji="🍕" emojiSize="text-3xl" className="h-16 w-16 rounded-xl" />
+                    <Thumb src={l.product.image} emoji="🍢" emojiSize="text-3xl" className="h-16 w-16 rounded-xl" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold">{l.product.name}</div>
                       {l.size.label && <div className="text-xs text-muted">{l.size.label}</div>}
@@ -789,7 +789,7 @@ function Splash() {
 
 function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?: () => void; hasOrders: boolean; showHome?: boolean }) {
   return (
-    <header className="relative px-4 pb-4 pt-5 md:px-6 md:pt-8 bg-[radial-gradient(ellipse_30%_140%_at_70%_0%,rgba(14,140,134,0.24),transparent_100%)]">
+    <header className="relative px-4 pb-4 pt-5 md:px-6 md:pt-8 bg-[radial-gradient(ellipse_30%_140%_at_70%_0%,rgba(255,106,26,0.22),transparent_100%)]">
       <div className="relative flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-sm.png" width="256" height="256" alt={shop.name} className="h-14 w-14 rounded-full ring-2 ring-brand/60 md:h-20 md:w-20" />
@@ -866,20 +866,21 @@ function ProductCard({ product, emoji, inCart, onOpen, onQuickAdd }: {
   };
   return (
     <div
-      className="group flex h-full cursor-pointer gap-3 rounded-2xl border border-line bg-card p-2.5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-xl hover:shadow-black/40"
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl hover:shadow-black/40"
       onClick={onOpen}
     >
-      <div className="relative shrink-0 overflow-hidden rounded-xl">
-        <Thumb src={product.image} emoji={emoji} className="h-24 w-24 transition-transform duration-300 group-hover:scale-[1.06] sm:h-28 sm:w-28" />
+      <div className="relative overflow-hidden">
+        <Thumb src={product.image} emoji={emoji} className="aspect-square w-full transition-transform duration-300 group-hover:scale-[1.06]" />
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />
         {inCart > 0 && (
-          <span className="absolute left-1.5 top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-2 text-xs font-bold shadow-md shadow-brand/40">{inCart}</span>
+          <span className="absolute left-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-2 text-xs font-bold shadow-md shadow-brand/40">{inCart}</span>
         )}
         {discount > 0 && (
-          <span className="absolute right-1.5 top-1.5 rounded-full bg-coral px-2 py-0.5 text-[11px] font-extrabold text-ink shadow-md shadow-coral/40">🔥 −{discount}%</span>
+          <span className="absolute right-2 top-2 rounded-full bg-coral px-2 py-0.5 text-[11px] font-extrabold text-ink shadow-md shadow-coral/40">🔥 −{discount}%</span>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col py-0.5">
-        <h3 className="line-clamp-1 text-sm font-bold leading-tight">{product.name}</h3>
+      <div className="flex flex-1 flex-col p-2.5 sm:p-3">
+        <h3 className="line-clamp-2 text-sm font-bold leading-tight">{product.name}</h3>
         {product.description && <p className="mt-1 line-clamp-2 text-xs text-muted">{product.description}</p>}
         <div className="mt-auto flex items-center justify-between gap-1 pt-3">
           {discount > 0 ? (
@@ -932,7 +933,7 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
     return () => tg.MainButton.offClick(cb);
   }, [tg]);
   useEffect(() => {
-    tg?.MainButton.setParams({ text: `Savatga qo'shish · ${som(price)}`, color: "#0e8c86", text_color: "#ffffff", is_visible: true, is_active: true });
+    tg?.MainButton.setParams({ text: `Savatga qo'shish · ${som(price)}`, color: "#ff6a1a", text_color: "#ffffff", is_visible: true, is_active: true });
   }, [tg, price]);
 
   return (
