@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import SiteFooter from "@/components/SiteFooter";
 import dynamic from "next/dynamic";
 import { getTg, TgWebApp } from "@/lib/telegram-webapp";
@@ -499,7 +500,7 @@ export default function MiniApp() {
 
   // ---------- Render ----------
   if (loadError) return <Centered emoji="😕" text={loadError} />;
-  if (!shop) return <Splash />;
+  if (!shop) return <MenuSkeleton />;
 
   return (
     <div className={`mx-auto w-full max-w-6xl ${tg ? "pb-6" : "pb-28"}`}>
@@ -969,12 +970,47 @@ export default function MiniApp() {
 const inputCls =
   "w-full rounded-xl border border-line bg-card px-4 py-3 text-[15px] text-white placeholder:text-muted outline-none focus:border-brand";
 
-function Splash() {
+// Menyu yuklanayotganda — bo'sh ekran o'rniga haqiqiy layoutга o'xshash skeleton
+function Skel({ className = "" }: { className?: string }) {
+  return <div className={`animate-pulse rounded-xl bg-card-2 ${className}`} />;
+}
+function MenuSkeleton() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-sm.png" width="256" height="256" alt="" className="h-28 w-28 animate-pulse rounded-full" />
-      <p className="text-sm text-muted">Menyu yuklanmoqda...</p>
+    <div className="mx-auto w-full max-w-6xl pb-10">
+      {/* Header */}
+      <div className="flex items-center gap-3 px-4 pb-4 pt-5 md:px-6 md:pt-8">
+        <Skel className="h-14 w-14 shrink-0 rounded-full md:h-20 md:w-20" />
+        <div className="flex-1 space-y-2">
+          <Skel className="h-5 w-40 max-w-[55%]" />
+          <Skel className="h-3 w-28 max-w-[40%]" />
+        </div>
+      </div>
+      {/* Hero */}
+      <div className="px-4 pt-4 md:px-6">
+        <Skel className="h-40 w-full rounded-3xl md:h-52" />
+      </div>
+      {/* Qidiruv + chiplar */}
+      <div className="space-y-3 px-4 pt-5 md:px-6">
+        <Skel className="h-11 w-full rounded-xl" />
+        <div className="flex gap-2 overflow-hidden">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skel key={i} className="h-9 w-24 shrink-0 rounded-full" />
+          ))}
+        </div>
+      </div>
+      {/* Mahsulot kartalari */}
+      <div className="grid grid-cols-2 gap-3 px-4 pt-5 md:grid-cols-3 md:px-6 lg:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="overflow-hidden rounded-2xl border border-line bg-card">
+            <Skel className="aspect-square w-full rounded-none" />
+            <div className="space-y-2 p-3">
+              <Skel className="h-4 w-4/5" />
+              <Skel className="h-3 w-3/5" />
+              <Skel className="mt-1 h-9 w-full rounded-lg" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -983,8 +1019,7 @@ function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?
   return (
     <header className="relative px-4 pb-4 pt-5 md:px-6 md:pt-8 bg-[radial-gradient(ellipse_30%_140%_at_70%_0%,rgba(255,106,26,0.22),transparent_100%)]">
       <div className="relative flex items-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-sm.png" width="256" height="256" alt={shop.name} className="h-14 w-14 rounded-full ring-2 ring-brand/60 md:h-20 md:w-20" />
+        <Image src="/logo-sm.png" width={80} height={80} alt={shop.name} priority className="h-14 w-14 rounded-full ring-2 ring-brand/60 md:h-20 md:w-20" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-lg font-extrabold leading-tight md:text-2xl">{shop.name}</h1>
           <p className="text-xs font-semibold tracking-wide text-gold">{shop.slogan}</p>
@@ -1011,8 +1046,9 @@ function Thumb({ src, emoji, className, emojiSize = "text-5xl sm:text-6xl" }: {
   src: string | null; emoji: string; className: string; emojiSize?: string;
 }) {
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" width={600} height={600} loading="lazy" decoding="async" className={`${className} object-cover`} />
+    <div className={`${className} relative overflow-hidden`}>
+      <Image src={src} alt="" fill sizes="(max-width: 768px) 50vw, 400px" className="object-cover" />
+    </div>
   ) : (
     <div className={`${className} placeholder-food relative flex items-center justify-center overflow-hidden`}>
       <span className={`select-none ${emojiSize} drop-shadow-[0_8px_16px_rgba(0,0,0,0.55)]`}>{emoji}</span>

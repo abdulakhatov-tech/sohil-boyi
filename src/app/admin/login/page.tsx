@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Button, ErrorText, inputCls, Select } from "@/components/admin/ui";
 import { ROLE_LABELS, ROLES } from "@/lib/roles";
 
@@ -30,8 +31,7 @@ export default function LoginPage() {
     <div className="flex min-h-dvh items-center justify-center p-6">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl border border-line bg-card p-6">
         <div className="flex flex-col items-center gap-2 pb-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-sm.png" width="256" height="256" alt="" className="h-20 w-20 rounded-full" />
+          <Image src="/logo-sm.png" width={80} height={80} alt="" className="h-20 w-20 rounded-full" />
           <h1 className="text-xl font-extrabold">Admin panel</h1>
         </div>
         <label className="block">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import SiteFooter from "@/components/SiteFooter";
 import { connectDB } from "@/lib/db";
 import { Category, getSettings, Product } from "@/lib/models";
@@ -157,8 +158,7 @@ export default async function Home() {
             <div className="pointer-events-none absolute -bottom-8 -left-6 h-40 w-40 rounded-full bg-gold/10 blur-3xl" />
             <div className="relative overflow-hidden rounded-3xl border border-line bg-card p-8 text-center shadow-xl shadow-black/40">
               <div className="placeholder-food pointer-events-none absolute inset-x-0 top-0 h-28 opacity-70" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-sm.png" width="256" height="256" alt={shop.shopName} fetchPriority="high" className="relative mx-auto h-28 w-28 rounded-2xl ring-4 ring-brand/30 md:h-32 md:w-32" />
+              <Image src="/logo-sm.png" width={128} height={128} alt={shop.shopName} priority className="relative mx-auto h-28 w-28 rounded-2xl ring-4 ring-brand/30 md:h-32 md:w-32" />
               <div className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-brand/15 px-4 py-1.5 text-sm font-bold text-brand">
                 🚗 Bepul yetkazib berish
               </div>
@@ -202,10 +202,9 @@ export default async function Home() {
                 href="/app"
                 className="group flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl hover:shadow-black/40 sm:w-48"
               >
-                <div className="relative overflow-hidden">
+                <div className="relative aspect-square overflow-hidden">
                   {p.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.image} alt={p.name} width={400} height={400} loading="lazy" decoding="async" className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-[1.06]" />
+                    <Image src={p.image} alt={p.name} fill sizes="(max-width: 640px) 160px, 192px" className="object-cover transition-transform duration-300 group-hover:scale-[1.06]" />
                   ) : (
                     <div className="placeholder-food flex aspect-square w-full items-center justify-center">
                       <span className="select-none text-5xl drop-shadow-[0_8px_16px_rgba(0,0,0,0.55)]">{p.emoji}</span>
