@@ -11,7 +11,7 @@ export const useRole = () => useContext(RoleContext);
 
 const NAV: { href: string; label: string; icon: string; min: Role }[] = [
   { href: "/admin", label: "Buyurtmalar", icon: "🧾", min: "admin" },
-  { href: "/admin/menu", label: "Menyu", icon: "🍢", min: "admin" },
+  { href: "/admin/menu", label: "Menyu", icon: "🍲", min: "admin" },
   { href: "/admin/qr", label: "Stol QR", icon: "📱", min: "superadmin" },
   { href: "/admin/stats", label: "Statistika", icon: "📊", min: "owner" },
   { href: "/admin/broadcast", label: "E'lon", icon: "📣", min: "owner" },

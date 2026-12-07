@@ -51,7 +51,7 @@ const SECTIONS: Section[] = [
   },
   {
     min: "admin",
-    icon: "🍢",
+    icon: "🍲",
     title: "Menyuni boshqarish",
     intro: "Kategoriya va taomlarni shu yerdan qo'shasiz, narx va chegirmani o'zgartirasiz.",
     steps: [
@@ -105,7 +105,7 @@ const SECTIONS: Section[] = [
       "Do'kon nomi, telefon, manzil, ish vaqti, Instagram, yetkazib berish narxi va minimal buyurtmani shu yerda o'zgartirasiz.",
       "🟢/🔴 Do'konni ochish/yopish: yopiq bo'lsa mijozlar menyuni ko'radi, lekin buyurtma bera olmaydi.",
       "Buyurtmalar guruhi ID: guruhda «/id» yozib olingan raqamni kiriting — yangi buyurtmalar o'sha guruhga tushadi.",
-      "«Botni ulash»: saytni serverga joylagandan keyin bir marta bosiladi (webhook va «🍢 Menyu» tugmasini sozlaydi).",
+      "«Botni ulash»: saytni serverga joylagandan keyin bir marta bosiladi (webhook va «🍲 Menyu» tugmasini sozlaydi).",
     ],
   },
 ];

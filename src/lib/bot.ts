@@ -24,7 +24,7 @@ export function getBot() {
   // Pastida esa saytning asosiy sahifasiga o'tadigan tugma.
   const openBtn = () =>
     new InlineKeyboard()
-      .url("🍢 Menyu — buyurtma berish", `${appUrl()}/app`)
+      .url("🍲 Menyu — buyurtma berish", `${appUrl()}/app`)
       .row()
       .url("🌐 Asosiy sahifa", appUrl());
   // Eski (boshqa ilova qoldirgan) pastki tugmalar panelini tozalash uchun.
@@ -62,7 +62,7 @@ export function getBot() {
 
     const s = await getSettings();
     const caption =
-      `🍢 ${s.shopName}\n🔥 ${s.slogan}\n\n` +
+      `🍲 ${s.shopName}\n🔥 ${s.slogan}\n\n` +
       `Assalomu alaykum, ${ctx.from?.first_name}! Quyidagi tugma orqali menyuni oching va bir necha bosishda buyurtma bering 👇\n\n` +
       `🚗 Yetkazib berish yoki 🏃 olib ketish — o'zingizga qulayini tanlang.\n\n` +
       `🕙 Ish vaqti: ${s.workHours}\n📍 ${s.address}\n📞 ${s.phone}`;

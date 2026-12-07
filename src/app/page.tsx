@@ -24,7 +24,7 @@ async function loadPopular(): Promise<PopularItem[]> {
       name: p.name,
       price: Math.min(...p.sizes.map((s) => s.price)),
       image: productImage({ imageUrl: p.imageUrl, imageId: p.imageId ? String(p.imageId) : null }, 400),
-      emoji: emojiByCat.get(String(p.categoryId)) ?? "🍢",
+      emoji: emojiByCat.get(String(p.categoryId)) ?? "🍲",
       discountPercent: p.discountPercent ?? 0,
     }));
     // Rasmli mahsulotlar oldinga — ko'rinishi chiroyliroq bo'ladi; eng ko'pi 6 ta
@@ -38,7 +38,7 @@ async function loadPopular(): Promise<PopularItem[]> {
 // Instagram qiymatini to'liq havolaga aylantiramiz (bo'sh bo'lsa — yashiriladi)
 const DEFAULTS = {
   shopName: "Sohil bo'yi",
-  slogan: "Ko'mir ustida — issiq va mazali",
+  slogan: "Mazali taomlar — yaxshi kayfiyat garovi",
   phone: "+998 95 747 05 60",
   address: "Zafarobod",
   workHours: "10:00 – 23:00",
@@ -66,13 +66,13 @@ async function loadShop() {
 }
 
 const FEATURES = [
-  { icon: "🚗", title: "Yetkazib berish", text: "Zafarobod bo'ylab tez va ishonchli yetkazamiz." },
-  { icon: "🔥", title: "Issiq va yangi", text: "Har bir shashlik ko'mir ustida, buyurtmadan keyin tayyorlanadi." },
+  { icon: "🚗", title: "Bepul yetkazib berish", text: "Zafarobod bo'ylab yetkazib berish mutlaqo bepul." },
+  { icon: "🔥", title: "Issiq va yangi", text: "Har bir taom buyurtmadan keyin yangi tayyorlanadi." },
   { icon: "⚡", title: "Bir necha bosishda", text: "Menyudan tanlang, raqamingizni qoldiring — tamom." },
 ];
 
 const STEPS = [
-  { n: 1, icon: "🍢", title: "Tanlang", text: "Menyudan yoqtirgan taomlaringizni savatga qo'shing." },
+  { n: 1, icon: "🍲", title: "Tanlang", text: "Menyudan yoqtirgan taomlaringizni savatga qo'shing." },
   { n: 2, icon: "📝", title: "Ma'lumot qoldiring", text: "Ism, telefon va manzilingizni kiriting." },
   { n: 3, icon: "🚗", title: "Qabul qiling", text: "Biz tayyorlab, eshigingizgacha yetkazamiz." },
 ];
@@ -89,8 +89,8 @@ export default async function Home() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_50%_-10%,rgba(255,106,26,0.30),transparent_70%)]" />
         <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-brand/10 blur-3xl" />
         <div className="pointer-events-none absolute -right-24 top-20 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
-        <span className="animate-float pointer-events-none absolute left-[7%] top-24 hidden select-none text-5xl opacity-20 md:block">🍢</span>
-        <span className="animate-float pointer-events-none absolute right-[9%] top-40 hidden select-none text-4xl opacity-20 md:block" style={{ animationDelay: "1.6s" }}>🥙</span>
+        <span className="animate-float pointer-events-none absolute left-[7%] top-24 hidden select-none text-5xl opacity-20 md:block">🍲</span>
+        <span className="animate-float pointer-events-none absolute right-[9%] top-40 hidden select-none text-4xl opacity-20 md:block" style={{ animationDelay: "1.6s" }}>🍢</span>
         <span className="animate-float pointer-events-none absolute left-[16%] bottom-16 hidden select-none text-3xl opacity-15 lg:block" style={{ animationDelay: "3s" }}>🥟</span>
 
         <div className="relative mx-auto flex max-w-3xl flex-col items-center px-6 pb-14 pt-16 text-center md:pt-24">
@@ -111,7 +111,7 @@ export default async function Home() {
           </h1>
           <p className="mt-3 text-base font-semibold tracking-wide text-gold md:text-lg">{shop.slogan}</p>
           <p className="mt-4 max-w-md text-sm text-muted md:text-base">
-            Mazali shashlik, somsa va lavash. Onlayn buyurtma bering — Telegramsiz ham, to&apos;g&apos;ridan-to&apos;g&apos;ri saytdan.
+            Milliy taomlar: osh, mastava, manti, shashlik va boshqalar. Onlayn buyurtma bering — yetkazib berish bepul.
           </p>
 
           <div className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
@@ -119,7 +119,7 @@ export default async function Home() {
               href="/app"
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-8 py-4 text-base font-bold shadow-lg shadow-brand/30 transition hover:bg-brand-dark active:scale-95 sm:w-auto"
             >
-              🍢 Menyu va buyurtma
+              🍲 Menyu va buyurtma
             </Link>
             {botUsername && (
               <a
@@ -231,7 +231,7 @@ export default async function Home() {
             href="/app"
             className="rounded-2xl bg-brand px-8 py-4 text-base font-bold shadow-lg shadow-brand/30 transition hover:bg-brand-dark active:scale-95"
           >
-            🍢 Hoziroq buyurtma berish
+            🍲 Hoziroq buyurtma berish
           </Link>
         </div>
       </section>

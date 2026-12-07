@@ -384,7 +384,7 @@ export default function MiniApp() {
           {/* Hero banner — ko'zga tashlanadigan, mijozni darhol tortadigan */}
           <section className="px-4 pt-4 md:px-6">
             <div className="relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/25 via-card to-ink p-5 shadow-xl shadow-brand/10 md:p-7">
-              <div className="pointer-events-none absolute -right-6 -top-6 text-[8rem] opacity-20 blur-[1px] md:text-[11rem]">🍢</div>
+              <div className="pointer-events-none absolute -right-6 -top-6 text-[8rem] opacity-20 blur-[1px] md:text-[11rem]">🍲</div>
               <div className="pointer-events-none absolute right-10 bottom-2 animate-float text-5xl opacity-30 md:text-6xl">🔥</div>
               <div className="relative max-w-lg">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/20 px-3 py-1 text-xs font-bold text-brand ring-1 ring-brand/40">
@@ -489,7 +489,7 @@ export default function MiniApp() {
             </div>
           )}
 
-          {categories.length === 0 && <Centered emoji="🍢" text="Menyu tez orada qo'shiladi" />}
+          {categories.length === 0 && <Centered emoji="🍲" text="Menyu tez orada qo'shiladi" />}
 
           {anyFilter ? (
             /* Filtrlangan natijalar — tekis grid */
@@ -567,7 +567,7 @@ export default function MiniApp() {
               <div className="space-y-3">
                 {lines.map((l) => (
                   <div key={`${l.productId}-${l.sizeIndex}`} className="flex items-center gap-3 rounded-2xl bg-card p-3">
-                    <Thumb src={l.product.image} emoji="🍢" emojiSize="text-3xl" className="h-16 w-16 rounded-xl" />
+                    <Thumb src={l.product.image} emoji="🍲" emojiSize="text-3xl" className="h-16 w-16 rounded-xl" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold">{l.product.name}</div>
                       {l.size.label && <div className="text-xs text-muted">{l.size.label}</div>}

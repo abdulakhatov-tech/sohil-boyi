@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Sohil bo'yi",
     short_name: "Sohil bo'yi",
-    description: "Issiq shashlik, somsa va lavash — onlayn buyurtma va yetkazib berish.",
+    description: "Milliy taomlar: osh, shashlik, manti va boshqalar — onlayn buyurtma va yetkazib berish.",
     start_url: "/",
     scope: "/",
     display: "standalone",

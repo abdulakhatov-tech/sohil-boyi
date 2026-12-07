@@ -151,7 +151,7 @@ export default function BroadcastPage() {
           ↺ Tavsiya etilgan matnni qaytarish
         </button>
         <p className="text-xs text-muted">
-          Har bir xabarga «🍢 Buyurtma berish» va «🔕 Bunday xabarlar kerak emas» tugmalari avtomatik qo&apos;shiladi.
+          Har bir xabarga «🍲 Buyurtma berish» va «🔕 Bunday xabarlar kerak emas» tugmalari avtomatik qo&apos;shiladi.
         </p>
       </Card>
 

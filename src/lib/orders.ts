@@ -267,7 +267,7 @@ const CUSTOMER_STATUS: Partial<Record<OrderStatus, { emoji: string; title: strin
   accepted: { emoji: "👨‍🍳", title: "Tasdiqlandi", body: "Buyurtmangiz tasdiqlandi va tayyorlanmoqda." },
   ready: { emoji: "✅", title: "Tayyor", body: "Buyurtmangiz tayyor bo'ldi." },
   on_way: { emoji: "🚗", title: "Yo'lda", body: "Kuryer yo'lga chiqdi, tez orada yetib boradi." },
-  done: { emoji: "📦", title: "Topshirildi", body: "Buyurtma topshirildi. Yoqimli ishtaha! 🍢" },
+  done: { emoji: "📦", title: "Topshirildi", body: "Buyurtma topshirildi. Yoqimli ishtaha! 🍲" },
   cancelled: { emoji: "❌", title: "Bekor qilindi", body: "Afsuski, buyurtmangiz bekor qilindi." },
 };
 

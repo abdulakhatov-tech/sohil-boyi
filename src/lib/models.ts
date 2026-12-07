@@ -4,7 +4,7 @@ import mongoose, { Schema, InferSchemaType, Model, Types } from "mongoose";
 const categorySchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
-    emoji: { type: String, default: "🍢" },
+    emoji: { type: String, default: "🍲" },
     sort: { type: Number, default: 0 },
     active: { type: Boolean, default: true },
   },
@@ -131,11 +131,11 @@ broadcastSchema.index({ createdAt: -1 });
 const settingsSchema = new Schema({
   key: { type: String, default: "main", unique: true },
   shopName: { type: String, default: "Sohil bo'yi" },
-  slogan: { type: String, default: "Ko'mir ustida — issiq va mazali" },
+  slogan: { type: String, default: "Mazali taomlar — yaxshi kayfiyat garovi" },
   phone: { type: String, default: "+998 95 747 05 60" },
   address: { type: String, default: "Zafarobod" },
   workHours: { type: String, default: "10:00 – 23:00" },
-  deliveryFee: { type: Number, default: 5000 },
+  deliveryFee: { type: Number, default: 0 },
   minOrder: { type: Number, default: 0 },
   isOpen: { type: Boolean, default: true },
   instagram: { type: String, default: "" },
