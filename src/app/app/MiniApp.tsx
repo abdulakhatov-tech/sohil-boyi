@@ -6,6 +6,8 @@ import Image from "next/image";
 import SiteFooter from "@/components/SiteFooter";
 import dynamic from "next/dynamic";
 import { getTg, TgWebApp } from "@/lib/telegram-webapp";
+import { useT } from "@/components/LangProvider";
+import LangSwitcher from "@/components/LangSwitcher";
 import { discountedPrice, orderSteps, som, STATUS_LABEL } from "@/lib/format";
 import { inDeliveryZone, isDeliveryZoneSet } from "@/lib/geo";
 
@@ -66,6 +68,7 @@ const saveWebOrder = (ref: WebOrderRef) => {
 };
 
 export default function MiniApp() {
+  const t = useT();
   const [tg, setTg] = useState<TgWebApp | null>(null);
   const [shop, setShop] = useState<Shop | null>(null);
   const [categories, setCategories] = useState<CategoryT[]>([]);
@@ -125,13 +128,13 @@ export default function MiniApp() {
 
   // ---------- Boshlash ----------
   useEffect(() => {
-    const t = getTg();
-    setTg(t);
-    if (t) {
-      t.ready();
-      t.expand();
-      try { t.setHeaderColor("#14100d"); t.setBackgroundColor("#14100d"); } catch { /* eski versiya */ }
-      if (t.initDataUnsafe.user) setName(t.initDataUnsafe.user.first_name);
+    const tgw = getTg();
+    setTg(tgw);
+    if (tgw) {
+      tgw.ready();
+      tgw.expand();
+      try { tgw.setHeaderColor("#14100d"); tgw.setBackgroundColor("#14100d"); } catch { /* eski versiya */ }
+      if (tgw.initDataUnsafe.user) setName(tgw.initDataUnsafe.user.first_name);
     }
     setCart(loadCart());
 
@@ -141,10 +144,10 @@ export default function MiniApp() {
         setShop(d.shop);
         setCategories(d.categories);
       })
-      .catch(() => setLoadError("Menyuni yuklab bo'lmadi. Internetni tekshirib, qayta oching."));
+      .catch(() => setLoadError(t("Menyuni yuklab bo'lmadi. Internetni tekshirib, qayta oching.")));
 
-    if (t) {
-      fetch("/api/orders/mine", { headers: { "x-telegram-init-data": t.initData } })
+    if (tgw) {
+      fetch("/api/orders/mine", { headers: { "x-telegram-init-data": tgw.initData } })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (d?.profile) {
@@ -223,10 +226,10 @@ export default function MiniApp() {
   }, [allProducts]);
   const km = (n: number) => `${Math.round(n / 1000)}k`;
   const priceBuckets = [
-    { label: "Hamma narx", short: "Narx" },
-    { label: `${km(t1)} gacha`, short: `≤${km(t1)}` },
+    { label: t("Hamma narx"), short: t("Narx") },
+    { label: t("{x} gacha", { x: km(t1) }), short: `≤${km(t1)}` },
     { label: `${km(t1)}–${km(t2)}`, short: `${km(t1)}–${km(t2)}` },
-    { label: `${km(t2)} dan`, short: `${km(t2)}+` },
+    { label: t("{x} dan", { x: km(t2) }), short: `${km(t2)}+` },
   ];
   const passPrice = (mp: number) =>
     priceBucket === 0 ||
@@ -276,7 +279,7 @@ export default function MiniApp() {
     setBump((b) => b + 1);
     haptic("medium");
     const p = productById.get(productId);
-    if (p) showToast(`${p.name} savatga qo'shildi`);
+    if (p) showToast(t("{name} savatga qo'shildi", { name: p.name }));
   };
   const changeQty = (productId: string, sizeIndex: number, delta: number) => {
     haptic();
@@ -293,19 +296,19 @@ export default function MiniApp() {
   // ---------- Buyurtma yuborish ----------
   const submit = useCallback(async () => {
     setFormError("");
-    if (!name.trim()) return setFormError("Ismingizni kiriting");
-    if (phone.replace(/\D/g, "").length < 9) return setFormError("Telefon raqamingizni to'liq kiriting");
+    if (!name.trim()) return setFormError(t("Ismingizni kiriting"));
+    if (phone.replace(/\D/g, "").length < 9) return setFormError(t("Telefon raqamingizni to'liq kiriting"));
     if (type === "delivery") {
-      if (!geo) return setFormError("Yetkazish nuqtasini xaritada belgilang");
+      if (!geo) return setFormError(t("Yetkazish nuqtasini xaritada belgilang"));
       const c = shop && shop.lat != null && shop.lng != null ? { lat: shop.lat, lng: shop.lng } : null;
       if (shop && !inDeliveryZone(geo, c, shop.deliveryRadiusKm))
-        return setFormError(`Afsus, bu joyda xizmatimiz hozircha mavjud emas. Yetkazib berish faqat ${shop.deliveryRadiusKm} km radiusda. Iltimos, yetkazish nuqtasini zona ichida belgilang.`);
+        return setFormError(t("Afsus, bu joyda xizmatimiz hozircha mavjud emas. Yetkazib berish faqat {km} km radiusda. Iltimos, yetkazish nuqtasini zona ichida belgilang.", { km: shop.deliveryRadiusKm }));
     }
-    if (belowMin) return setFormError(`Minimal buyurtma: ${som(shop!.minOrder)}`);
+    if (belowMin) return setFormError(t("Minimal buyurtma: {x}", { x: som(shop!.minOrder) }));
     if (schedule === "later") {
-      if (!scheduledAt) return setFormError("Buyurtма vaqtини tanlang");
-      const t = new Date(scheduledAt).getTime();
-      if (isNaN(t) || t < Date.now() + 10 * 60000) return setFormError("Vaqt kamида 10 daqiqа keyin bo'lsin");
+      if (!scheduledAt) return setFormError(t("Buyurtma vaqtini tanlang"));
+      const ts = new Date(scheduledAt).getTime();
+      if (isNaN(ts) || ts < Date.now() + 10 * 60000) return setFormError(t("Vaqt kamida 10 daqiqa keyin bo'lsin"));
     }
 
     setSubmitting(true);
@@ -324,7 +327,7 @@ export default function MiniApp() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Xatolik");
+      if (!res.ok) throw new Error(data.error ?? t("Xatolik yuz berdi"));
       tg?.HapticFeedback?.notificationOccurred("success");
       setPlaced({ id: data.id, number: data.number, total: data.total, token: data.token });
       if (!tg && data.token) {
@@ -341,12 +344,12 @@ export default function MiniApp() {
       setMyOrders(null);
     } catch (e) {
       tg?.HapticFeedback?.notificationOccurred("error");
-      setFormError(e instanceof Error ? e.message : "Xatolik yuz berdi");
+      setFormError(e instanceof Error ? e.message : t("Xatolik yuz berdi"));
     } finally {
       setSubmitting(false);
       tg?.MainButton.hideProgress();
     }
-  }, [tg, name, phone, type, address, geo, comment, payment, lines, belowMin, shop, schedule, scheduledAt]);
+  }, [tg, name, phone, type, address, geo, comment, payment, lines, belowMin, shop, schedule, scheduledAt, t]);
 
   // Yangi ma'lumotни qo'llaymiz va holat o'zgargan bo'lsa ovoz/bildirishnoma beramiz
   const applyOrders = useCallback((orders: MyOrder[]) => {
@@ -358,9 +361,9 @@ export default function MiniApp() {
     if (hadPrev && changed) {
       playDing();
       tg?.HapticFeedback?.notificationOccurred("success");
-      showToast("🔔 Buyurtma holati yangilandi");
+      showToast(t("🔔 Buyurtma holati yangilandi"));
     }
-  }, [playDing, showToast, tg]);
+  }, [playDing, showToast, tg, t]);
 
   // Qayta buyurtma: o'tgan buyurtmадаги taomlarni (mavjudlarini) savatga qo'shadi
   const reorder = (o: MyOrder) => {
@@ -374,7 +377,7 @@ export default function MiniApp() {
       if (si < 0) si = 0;
       adds.push({ productId: it.productId as string, sizeIndex: si, qty: it.qty });
     }
-    if (adds.length === 0) { showToast("Bu taomlar hozir mavjud emas"); return; }
+    if (adds.length === 0) { showToast(t("Bu taomlar hozir mavjud emas")); return; }
     setCart((c) => {
       const next = [...c];
       for (const a of adds) {
@@ -385,7 +388,7 @@ export default function MiniApp() {
       return next;
     });
     setView("cart");
-    showToast(missing ? `Savatга qo'shildi · ${missing} ta taom hozir yo'q` : "Savatга qo'shildi 🔁");
+    showToast(missing ? t("Savatga qo'shildi · {n} ta taom hozir yo'q", { n: missing }) : t("Savatga qo'shildi") + " 🔁");
   };
 
   // Mijoz o'z buyurtmasini bekor qiladi (faqat "new" holatда)
@@ -400,15 +403,15 @@ export default function MiniApp() {
           body: JSON.stringify({ id: o.id, token }),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.error ?? "Xatolik");
+        if (!r.ok) throw new Error(d.error ?? t("Xatolik yuz berdi"));
         tg?.HapticFeedback?.notificationOccurred("success");
-        showToast("Buyurtма bekor qilindi");
+        showToast(t("Buyurtma bekor qilindi"));
         loadMyOrders();
       } catch (e) {
-        showToast(e instanceof Error ? e.message : "Bekor qilib bo'lmadi");
+        showToast(e instanceof Error ? e.message : t("Bekor qilib bo'lmadi"));
       }
     };
-    const msg = `#${o.number} buyurtмани bekor qilasizmi?`;
+    const msg = t("#{n} buyurtmani bekor qilasizmi?", { n: o.number });
     if (tg?.showConfirm) tg.showConfirm(msg, (ok) => { if (ok) doCancel(); });
     else if (typeof window !== "undefined" && window.confirm(msg)) doCancel();
   };
@@ -435,10 +438,10 @@ export default function MiniApp() {
 
   const mainButton = (() => {
     if (sheet) return null;
-    if (view === "menu" && itemsCount > 0) return { text: `🛒 Savat · ${itemsCount} ta · ${som(itemsTotal)}`, action: () => setView("cart") };
-    if (view === "cart" && itemsCount > 0) return { text: `Rasmiylashtirish · ${som(itemsTotal)}`, action: () => setView("checkout") };
-    if (view === "checkout" && itemsCount > 0) return { text: `Buyurtma berish · ${som(total)}`, action: submit };
-    if (view === "done") return { text: "Menyuga qaytish", action: () => setView("menu") };
+    if (view === "menu" && itemsCount > 0) return { text: `🛒 ${t("Savat")} · ${t("{n} ta", { n: itemsCount })} · ${som(itemsTotal)}`, action: () => setView("cart") };
+    if (view === "cart" && itemsCount > 0) return { text: `${t("Rasmiylashtirish")} · ${som(itemsTotal)}`, action: () => setView("checkout") };
+    if (view === "checkout" && itemsCount > 0) return { text: `${t("Buyurtma berish")} · ${som(total)}`, action: submit };
+    if (view === "done") return { text: t("Menyuga qaytish"), action: () => setView("menu") };
     return null;
   })();
   mainAction.current = mainButton?.action ?? (() => {});
@@ -525,23 +528,23 @@ export default function MiniApp() {
               <div className="pointer-events-none absolute right-10 bottom-2 animate-float text-5xl opacity-30 md:text-6xl">🔥</div>
               <div className="relative max-w-lg">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/20 px-3 py-1 text-xs font-bold text-brand ring-1 ring-brand/40">
-                  ⚡ Issiq va tez yetkazib beramiz
+                  ⚡ {t("Issiq va tez yetkazib beramiz")}
                 </span>
                 <h1 className="mt-3 text-2xl font-black leading-tight text-white md:text-4xl">
-                  Mazza qiladigan taomlar<br />bir bosishda.
+                  {t("Mazza qiladigan taomlar")}<br />{t("bir bosishda.")}
                 </h1>
-                <p className="mt-2 text-sm text-white/70 md:text-base">{shop.slogan || "Eng sara masalliqlar, issiqqina yetib keladi."}</p>
+                <p className="mt-2 text-sm text-white/70 md:text-base">{shop.slogan || t("Eng sara masalliqlar, issiqqina yetib keladi.")}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {discountCount > 0 && (
                     <button
                       onClick={() => { haptic(); setOnlyDiscount(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}
                       className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/40 transition hover:-translate-y-0.5 hover:bg-brand-dark"
                     >
-                      🔥 Chegirmalar · {discountCount} ta
+                      🔥 {t("Chegirmalar")} · {t("{n} ta", { n: discountCount })}
                     </button>
                   )}
                   <div className="flex items-center gap-3 text-xs font-semibold text-white/70">
-                    <span className="inline-flex items-center gap-1">🚀 {shop.deliveryFee > 0 ? som(shop.deliveryFee) : "Bepul"} yetkazish</span>
+                    <span className="inline-flex items-center gap-1">🚀 {shop.deliveryFee > 0 ? som(shop.deliveryFee) : t("Bepul")} {t("yetkazish")}</span>
                     <span className="inline-flex items-center gap-1">🕒 {shop.workHours}</span>
                   </div>
                 </div>
@@ -557,14 +560,14 @@ export default function MiniApp() {
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Taom qidirish..."
+                  placeholder={t("Taom qidirish...")}
                   className="w-full rounded-2xl border border-line bg-card py-3 pl-11 pr-11 text-sm text-white placeholder:text-muted outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    aria-label="Qidiruvni tozalash"
+                    aria-label={t("Qidiruvni tozalash")}
                     className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-card-2 text-xs text-muted transition hover:text-white"
                   >
                     ✕
@@ -576,15 +579,15 @@ export default function MiniApp() {
             {/* Filtr chiplari: chegirma, narx, kategoriyalar */}
             <div className="no-scrollbar flex items-center gap-2 overflow-x-auto px-4 py-3 md:px-6">
               <FilterChip active={onlyDiscount} onClick={() => { haptic(); setOnlyDiscount((v) => !v); }}>
-                🔥 Chegirma{discountCount > 0 ? ` ${discountCount}` : ""}
+                🔥 {t("Chegirma")}{discountCount > 0 ? ` ${discountCount}` : ""}
               </FilterChip>
               {maxP > 0 && (
                 <FilterChip active={priceBucket > 0 || showPrice} onClick={() => { haptic(); setShowPrice((v) => !v); }}>
-                  💰 {priceBucket > 0 ? priceBuckets[priceBucket].short : "Narx"} <span className="text-[10px] opacity-70">▾</span>
+                  💰 {priceBucket > 0 ? priceBuckets[priceBucket].short : t("Narx")} <span className="text-[10px] opacity-70">▾</span>
                 </FilterChip>
               )}
               <span className="mx-0.5 h-5 w-px shrink-0 bg-line" />
-              <FilterChip active={!activeCat} onClick={() => chooseCat("")}>Hammasi</FilterChip>
+              <FilterChip active={!activeCat} onClick={() => chooseCat("")}>{t("Hammasi")}</FilterChip>
               {categories.map((c) => (
                 <FilterChip key={c.id} active={activeCat === c.id} onClick={() => chooseCat(c.id)}>
                   {c.emoji} {c.name}
@@ -612,9 +615,9 @@ export default function MiniApp() {
             {/* Faol filtrlar soni + tozalash */}
             {anyFilter && (
               <div className="flex items-center justify-between border-t border-line/60 px-4 py-2 text-xs md:px-6">
-                <span className="font-semibold text-muted">{filtered.length} ta taom topildi</span>
+                <span className="font-semibold text-muted">{t("{n} ta taom topildi", { n: filtered.length })}</span>
                 <button onClick={() => { haptic(); clearFilters(); }} className="inline-flex items-center gap-1 font-bold text-brand transition hover:text-brand-dark">
-                  ✕ Tozalash
+                  ✕ {t("Tozalash")}
                 </button>
               </div>
             )}
@@ -622,16 +625,16 @@ export default function MiniApp() {
 
           {!shop.isOpen && (
             <div className="mx-4 mt-4 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-sm text-gold">
-              ⏰ Hozir yopiqmiz. Ish vaqti: {shop.workHours}. Menyuni ko&apos;rishingiz mumkin.
+              ⏰ {t("Hozir yopiqmiz. Ish vaqti: {h}. Menyuni ko'rishingiz mumkin.", { h: shop.workHours })}
             </div>
           )}
 
-          {categories.length === 0 && <Centered emoji="🍲" text="Menyu tez orada qo'shiladi" />}
+          {categories.length === 0 && <Centered emoji="🍲" text={t("Menyu tez orada qo'shiladi")} />}
 
           {anyFilter ? (
             /* Filtrlangan natijalar — tekis grid */
             filtered.length === 0 ? (
-              <Centered emoji="🔍" text="Bu filtrlar bo'yicha taom topilmadi" action={{ label: "Filtrlarni tozalash", onClick: clearFilters }} />
+              <Centered emoji="🔍" text={t("Bu filtrlar bo'yicha taom topilmadi")} action={{ label: t("Filtrlarni tozalash"), onClick: clearFilters }} />
             ) : (
               <section className="animate-fade px-4 pt-5 md:px-6">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
@@ -653,7 +656,7 @@ export default function MiniApp() {
               {/* Mashhur taomlar — gorizontal karusel */}
               {popular.length > 0 && (
                 <section className="pt-5">
-                  <h2 className="mb-3 px-4 text-xl font-extrabold md:px-6 md:text-2xl">🔥 Mashhur taomlar</h2>
+                  <h2 className="mb-3 px-4 text-xl font-extrabold md:px-6 md:text-2xl">🔥 {t("Mashhur taomlar")}</h2>
                   <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 md:px-6 md:gap-4">
                     {popular.map((p) => (
                       <div key={p.id} className="w-40 shrink-0 snap-start sm:w-44 md:w-48">
@@ -696,9 +699,9 @@ export default function MiniApp() {
       )}
 
       {view === "cart" && (
-        <Page title="🛒 Savat" onBack={tg ? undefined : () => setView("menu")}>
+        <Page title={`🛒 ${t("Savat")}`} onBack={tg ? undefined : () => setView("menu")}>
           {lines.length === 0 ? (
-            <Centered emoji="🛒" text="Savatingiz bo'sh" action={{ label: "Menyuga o'tish", onClick: () => setView("menu") }} />
+            <Centered emoji="🛒" text={t("Savatingiz bo'sh")} action={{ label: t("Menyuga o'tish"), onClick: () => setView("menu") }} />
           ) : (
             <>
               <div className="space-y-3">
@@ -719,7 +722,7 @@ export default function MiniApp() {
                     <input
                       value={l.note ?? ""}
                       onChange={(e) => setItemNote(l.productId, l.sizeIndex, e.target.value)}
-                      placeholder="Izoh (ixtiyoriy): piyozsiz, achchiqroq..."
+                      placeholder={t("Izoh (ixtiyoriy): piyozsiz, achchiqroq...")}
                       maxLength={200}
                       className="mt-2.5 w-full rounded-lg border border-line bg-card-2 px-3 py-2 text-xs text-white placeholder:text-muted outline-none focus:border-brand"
                     />
@@ -727,22 +730,22 @@ export default function MiniApp() {
                 ))}
               </div>
               <button onClick={() => setView("menu")} className="mt-4 w-full rounded-2xl border border-dashed border-line py-3 text-sm text-muted">
-                + Yana qo&apos;shish
+                + {t("Yana qo'shish")}
               </button>
               <Totals itemsTotal={itemsTotal} />
-              {belowMin && <p className="mt-3 text-sm text-gold">Minimal buyurtma: {som(shop.minOrder)}</p>}
-              {!tg && <FallbackButton label={`Rasmiylashtirish · ${som(itemsTotal)}`} onClick={() => setView("checkout")} />}
+              {belowMin && <p className="mt-3 text-sm text-gold">{t("Minimal buyurtma: {x}", { x: som(shop.minOrder) })}</p>}
+              {!tg && <FallbackButton label={`${t("Rasmiylashtirish")} · ${som(itemsTotal)}`} onClick={() => setView("checkout")} />}
             </>
           )}
         </Page>
       )}
 
       {view === "checkout" && (
-        <Page title="📝 Buyurtmani rasmiylashtirish" onBack={tg ? undefined : () => setView("cart")}>
-          <Field label="Ismingiz">
-            <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="Ism" />
+        <Page title={`📝 ${t("Buyurtmani rasmiylashtirish")}`} onBack={tg ? undefined : () => setView("cart")}>
+          <Field label={t("Ismingiz")}>
+            <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder={t("Ism")} />
           </Field>
-          <Field label="Telefon raqam">
+          <Field label={t("Telefon raqam")}>
             <div className="flex gap-2">
               <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className={inputCls} placeholder="+998 90 123 45 67" />
               {tg?.requestContact && tg.isVersionAtLeast("6.9") && (
@@ -755,7 +758,7 @@ export default function MiniApp() {
                     })
                   }
                   className="shrink-0 rounded-xl bg-card-2 px-3 text-sm"
-                  title="Telegram raqamini ulashish"
+                  title={t("Telegram raqamini ulashish")}
                 >
                   📱
                 </button>
@@ -763,20 +766,20 @@ export default function MiniApp() {
             </div>
           </Field>
 
-          <Field label="Qanday olasiz?">
+          <Field label={t("Qanday olasiz?")}>
             <Segmented
               value={type}
               onChange={(v) => setType(v as "delivery" | "pickup")}
               options={[
-                { value: "delivery", label: `🚗 Yetkazib berish`, hint: shop.deliveryFee ? `+${som(shop.deliveryFee)}` : "bepul" },
-                { value: "pickup", label: "🏃 Olib ketaman", hint: "bepul" },
+                { value: "delivery", label: `🚗 ${t("Yetkazib berish")}`, hint: shop.deliveryFee ? `+${som(shop.deliveryFee)}` : t("bepul") },
+                { value: "pickup", label: `🏃 ${t("Olib ketaman")}`, hint: t("bepul") },
               ]}
             />
           </Field>
 
           {type === "delivery" ? (
             <>
-              <Field label="Yetkazish nuqtasi (xaritada)">
+              <Field label={t("Yetkazish nuqtasi (xaritada)")}>
                 <MapPicker
                   value={geo}
                   onChange={(p) => setGeo(p)}
@@ -787,28 +790,28 @@ export default function MiniApp() {
               {zoneOn && (
                 <p className={`-mt-2 mb-2 text-xs ${geo ? (pinInZone ? "text-green-400" : "text-gold") : "text-muted"}`}>
                   {!geo
-                    ? `🛵 Yetkazish manzilini xaritada belgilang (o'zingiz yoki uydagilar uchun). Zona: ${shop.deliveryRadiusKm} km — to'q sariq doira ichida.`
+                    ? `🛵 ${t("Yetkazish manzilini xaritada belgilang (o'zingiz yoki uydagilar uchun). Zona: {km} km — to'q sariq doira ichida.", { km: shop.deliveryRadiusKm })}`
                     : pinInZone
-                      ? "✅ Manzil yetkazish zonasi ichida."
-                      : `⚠️ Afsus, bu joyda xizmatimiz mavjud emas — zonadan tashqarida (${shop.deliveryRadiusKm} km).`}
+                      ? `✅ ${t("Manzil yetkazish zonasi ichida.")}`
+                      : `⚠️ ${t("Afsus, bu joyda xizmatimiz mavjud emas — zonadan tashqarida ({km} km).", { km: shop.deliveryRadiusKm })}`}
                 </p>
               )}
-              <Field label="Qo'shimcha (uy/kvartira, mo'ljal) — ixtiyoriy">
+              <Field label={t("Qo'shimcha (uy/kvartira, mo'ljal) — ixtiyoriy")}>
                 <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} className={inputCls}
-                  placeholder="Masalan: 3-uy, 2-qavat, do'kon yonida" />
+                  placeholder={t("Masalan: 3-uy, 2-qavat, do'kon yonida")} />
               </Field>
             </>
           ) : (
-            <p className="mb-4 rounded-xl bg-card p-3 text-sm text-muted">📍 Olib ketish manzili: {shop.address}</p>
+            <p className="mb-4 rounded-xl bg-card p-3 text-sm text-muted">📍 {t("Olib ketish manzili: {addr}", { addr: shop.address })}</p>
           )}
 
-          <Field label="Qachon kerak?">
+          <Field label={t("Qachon kerak?")}>
             <Segmented
               value={schedule}
               onChange={(v) => { haptic(); setSchedule(v as "now" | "later"); }}
               options={[
-                { value: "now", label: "⚡ Hozir" },
-                { value: "later", label: "⏰ Belgilangan vaqt" },
+                { value: "now", label: `⚡ ${t("Hozir")}` },
+                { value: "later", label: `⏰ ${t("Belgilangan vaqt")}` },
               ]}
             />
             {schedule === "later" && (
@@ -822,7 +825,7 @@ export default function MiniApp() {
             )}
           </Field>
 
-          <Field label="To'lov (buyurtma olganda)">
+          <Field label={t("To'lov (buyurtma olganda)")}>
             <div className="grid grid-cols-3 gap-2">
               {([
                 ["cash", "💵", "Naqd"],
@@ -833,21 +836,21 @@ export default function MiniApp() {
                   className={`rounded-xl border py-3 text-sm font-semibold transition ${
                     payment === v ? "border-brand bg-brand/15 text-white" : "border-line bg-card text-muted"
                   }`}>
-                  <div className="text-xl">{icon}</div>{label}
+                  <div className="text-xl">{icon}</div>{t(label)}
                 </button>
               ))}
             </div>
           </Field>
 
-          <Field label="Izoh (ixtiyoriy)">
-            <input value={comment} onChange={(e) => setComment(e.target.value)} className={inputCls} placeholder="Masalan: piyozsiz, achchiqroq" />
+          <Field label={t("Izoh (ixtiyoriy)")}>
+            <input value={comment} onChange={(e) => setComment(e.target.value)} className={inputCls} placeholder={t("Masalan: piyozsiz, achchiqroq")} />
           </Field>
 
           <Totals itemsTotal={itemsTotal} deliveryFee={deliveryFee} total={total} />
           {formError && <p className="mt-3 rounded-xl bg-red-500/15 p-3 text-sm text-red-300">{formError}</p>}
           {!tg && (
             <FallbackButton
-              label={submitting ? "Yuborilmoqda..." : `Buyurtma berish · ${som(total)}`}
+              label={submitting ? t("Yuborilmoqda...") : `${t("Buyurtma berish")} · ${som(total)}`}
               onClick={submit}
               disabled={submitting}
             />
@@ -858,12 +861,12 @@ export default function MiniApp() {
       {view === "done" && placed && (
         <div className="animate-fade flex min-h-dvh flex-col items-center justify-center px-6 text-center">
           <div className="animate-pop mb-4 text-7xl">🎉</div>
-          <h1 className="text-2xl font-extrabold">Buyurtma #{placed.number} qabul qilindi!</h1>
-          <p className="mt-2 text-muted">Jami: <span className="font-bold text-gold">{som(placed.total)}</span></p>
+          <h1 className="text-2xl font-extrabold">{t("Buyurtma #{n} qabul qilindi!", { n: placed.number })}</h1>
+          <p className="mt-2 text-muted">{t("Jami")}: <span className="font-bold text-gold">{som(placed.total)}</span></p>
           <p className="mt-4 max-w-xs text-sm text-muted">
             {tg
-              ? "Operator tez orada tasdiqlaydi. Holat o'zgarganda Telegram orqali xabar beramiz."
-              : "Operator tez orada siz bilan bog'lanadi. Holatni shu sahifadagi \"Buyurtmalarim\" bo'limida kuzatishingiz mumkin."}
+              ? t("Operator tez orada tasdiqlaydi. Holat o'zgarganda Telegram orqali xabar beramiz.")
+              : t("Operator tez orada siz bilan bog'lanadi. Holatni shu sahifadagi \"Buyurtmalarim\" bo'limida kuzatishingiz mumkin.")}
           </p>
           {!tg && placed.token && shop.botUsername && (
             <a
@@ -873,22 +876,22 @@ export default function MiniApp() {
               className="mt-6 inline-block rounded-2xl px-6 py-3 font-semibold text-white"
               style={{ backgroundColor: "#2AABEE" }}
             >
-              📲 Holatni Telegram&apos;da kuzatish
+              📲 {t("Holatni Telegram'da kuzatish")}
             </a>
           )}
-          <button onClick={() => setView("orders")} className="mt-6 text-sm font-semibold text-brand">Buyurtmalarim →</button>
+          <button onClick={() => setView("orders")} className="mt-6 text-sm font-semibold text-brand">{t("Buyurtmalarim")} →</button>
           {!tg && (
-            <button onClick={() => setView("menu")} className="mt-3 text-sm font-semibold text-muted">Menyuga qaytish</button>
+            <button onClick={() => setView("menu")} className="mt-3 text-sm font-semibold text-muted">{t("Menyuga qaytish")}</button>
           )}
         </div>
       )}
 
       {view === "orders" && (
-        <Page title="📦 Buyurtmalarim" onBack={tg ? undefined : () => setView("menu")}>
+        <Page title={`📦 ${t("Buyurtmalarim")}`} onBack={tg ? undefined : () => setView("menu")}>
           {myOrders === null ? (
-            <Centered emoji="⏳" text="Yuklanmoqda..." />
+            <Centered emoji="⏳" text={t("Yuklanmoqda...")} />
           ) : myOrders.length === 0 ? (
-            <Centered emoji="📭" text="Hali buyurtma bermagansiz" />
+            <Centered emoji="📭" text={t("Hali buyurtma bermagansiz")} />
           ) : (
             <div className="space-y-3">
               {myOrders.map((o) => (
@@ -904,10 +907,12 @@ export default function MiniApp() {
                   {o.status !== "done" && o.status !== "cancelled" && (o.scheduledAt || shop.etaMax > 0) && (
                     <p className="mt-2 text-center text-xs text-muted">
                       {o.scheduledAt
-                        ? `⏰ Rejалashtirilган: ${new Date(o.scheduledAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
+                        ? `⏰ ${t("Rejalashtirilgan: {dt}", { dt: new Date(o.scheduledAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) })}`
                         : o.status === "on_way"
-                          ? "⏱️ Kuryer yo'lда — tez orада yetib boradi"
-                          : `⏱️ Taxminan ${shop.etaMin}–${shop.etaMax} daqiqада ${o.type === "delivery" ? "yetkazamiz" : "tayyor bo'ladi"}`}
+                          ? `⏱️ ${t("Kuryer yo'lda — tez orada yetib boradi")}`
+                          : `⏱️ ${o.type === "delivery"
+                              ? t("Taxminan {a}–{b} daqiqada yetkazamiz", { a: shop.etaMin, b: shop.etaMax })
+                              : t("Taxminan {a}–{b} daqiqada tayyor bo'ladi", { a: shop.etaMin, b: shop.etaMax })}`}
                     </p>
                   )}
                   <div className="mt-3 flex justify-between text-sm">
@@ -919,7 +924,7 @@ export default function MiniApp() {
                       onClick={() => reorder(o)}
                       className="mt-3 w-full rounded-xl border border-brand/40 bg-brand/10 py-2.5 text-sm font-semibold text-brand transition active:scale-[0.99]"
                     >
-                      🔁 Yana buyurtma
+                      🔁 {t("Yana buyurtma")}
                     </button>
                   ) : (
                     <div className="mt-3 flex gap-2">
@@ -927,21 +932,21 @@ export default function MiniApp() {
                         href={`tel:${(shop.phone || "").replace(/[^\d+]/g, "")}`}
                         className="flex-1 rounded-xl border border-line bg-card-2 py-2.5 text-center text-sm font-semibold text-white transition active:scale-[0.99]"
                       >
-                        📞 Qo&apos;ng&apos;iroq
+                        📞 {t("Qo'ng'iroq")}
                       </a>
                       {o.status === "new" && (
                         <button
                           onClick={() => cancelOrder(o)}
                           className="flex-1 rounded-xl border border-red-500/40 bg-red-500/10 py-2.5 text-sm font-semibold text-red-300 transition active:scale-[0.99]"
                         >
-                          ✕ Bekor qilish
+                          ✕ {t("Bekor qilish")}
                         </button>
                       )}
                     </div>
                   )}
                 </div>
               ))}
-              <button onClick={loadMyOrders} className="w-full py-3 text-sm text-muted">↻ Yangilash</button>
+              <button onClick={loadMyOrders} className="w-full py-3 text-sm text-muted">↻ {t("Yangilash")}</button>
             </div>
           )}
         </Page>
@@ -949,7 +954,7 @@ export default function MiniApp() {
 
       {/* Telegram tashqarisida (brauzerda sinash uchun) pastki tugma */}
       {!tg && view === "menu" && itemsCount > 0 && (
-        <FallbackButton key={bump} label={`🛒 Savat · ${itemsCount} ta · ${som(itemsTotal)}`} onClick={() => setView("cart")} />
+        <FallbackButton key={bump} label={`🛒 ${t("Savat")} · ${t("{n} ta", { n: itemsCount })} · ${som(itemsTotal)}`} onClick={() => setView("cart")} />
       )}
 
       {sheet && (
@@ -1016,6 +1021,7 @@ function MenuSkeleton() {
 }
 
 function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?: () => void; hasOrders: boolean; showHome?: boolean }) {
+  const t = useT();
   return (
     <header className="relative px-4 pb-4 pt-5 md:px-6 md:pt-8 bg-[radial-gradient(ellipse_30%_140%_at_70%_0%,rgba(255,106,26,0.22),transparent_100%)]">
       <div className="relative flex items-center gap-3">
@@ -1025,14 +1031,15 @@ function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?
           <p className="text-xs font-semibold tracking-wide text-gold">{shop.slogan}</p>
           <p className="mt-0.5 text-xs text-muted">
             <span className={shop.isOpen ? "text-green-400" : "text-red-400"}>●</span>{" "}
-            {shop.isOpen ? "Ochiq" : "Yopiq"} · {shop.workHours}
+            {shop.isOpen ? t("Ochiq") : t("Yopiq")} · {shop.workHours}
           </p>
         </div>
+        <LangSwitcher />
         {showHome && (
-          <Link href="/" className="rounded-full border border-line bg-card/70 p-3 text-lg backdrop-blur transition hover:border-brand/40" aria-label="Bosh sahifa" title="Bosh sahifa">🏠</Link>
+          <Link href="/" className="rounded-full border border-line bg-card/70 p-3 text-lg backdrop-blur transition hover:border-brand/40" aria-label={t("Bosh sahifa")} title={t("Bosh sahifa")}>🏠</Link>
         )}
         {onOrders && (
-          <button onClick={onOrders} className="relative rounded-full border border-line bg-card/70 p-3 text-lg backdrop-blur transition hover:border-brand/40" aria-label="Buyurtmalarim">
+          <button onClick={onOrders} className="relative rounded-full border border-line bg-card/70 p-3 text-lg backdrop-blur transition hover:border-brand/40" aria-label={t("Buyurtmalarim")}>
             📦
             {hasOrders && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-ink" />}
           </button>
@@ -1076,6 +1083,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
 function ProductCard({ product, emoji, inCart, onOpen, onQuickAdd }: {
   product: Product; emoji: string; inCart: number; onOpen: () => void; onQuickAdd: () => void;
 }) {
+  const t = useT();
   const minPrice = Math.min(...product.sizes.map((s) => s.price));
   const discount = product.discountPercent ?? 0;
   const discMin = discountedPrice(minPrice, discount);
@@ -1122,7 +1130,7 @@ function ProductCard({ product, emoji, inCart, onOpen, onQuickAdd }: {
           <button
             onClick={handleAdd}
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-md transition active:scale-90 ${added ? "bg-green-500 shadow-green-500/40" : "bg-brand shadow-brand/30 hover:bg-brand-dark"}`}
-            aria-label="Savatga qo'shish"
+            aria-label={t("Savatga qo'shish")}
           >
             {added ? (
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="animate-pop h-[18px] w-[18px]" aria-hidden="true">
@@ -1146,6 +1154,7 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
   product: Product; emoji: string; onClose: () => void; onAdd: (sizeIndex: number, qty: number) => void;
   haptic: () => void; tg: TgWebApp | null;
 }) {
+  const t = useT();
   const [sizeIndex, setSizeIndex] = useState(0);
   const [qty, setQty] = useState(1);
   const discount = product.discountPercent ?? 0;
@@ -1161,8 +1170,8 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
     return () => tg.MainButton.offClick(cb);
   }, [tg]);
   useEffect(() => {
-    tg?.MainButton.setParams({ text: `Savatga qo'shish · ${som(price)}`, color: "#ff6a1a", text_color: "#ffffff", is_visible: true, is_active: true });
-  }, [tg, price]);
+    tg?.MainButton.setParams({ text: `${t("Savatga qo'shish")} · ${som(price)}`, color: "#ff6a1a", text_color: "#ffffff", is_visible: true, is_active: true });
+  }, [tg, price, t]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" onClick={onClose}>
@@ -1174,7 +1183,7 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
           {discount > 0 && (
             <span className="absolute left-3 top-3 rounded-full bg-red-500 px-2.5 py-1 text-xs font-extrabold shadow-md shadow-red-500/40">−{discount}%</span>
           )}
-          <button onClick={onClose} className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-lg" aria-label="Yopish">✕</button>
+          <button onClick={onClose} className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-lg" aria-label={t("Yopish")}>✕</button>
         </div>
         <div className="p-5 md:flex md:flex-col md:justify-center md:p-8">
           <h2 className="text-2xl font-extrabold md:text-3xl">{product.name}</h2>
@@ -1200,7 +1209,7 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
 
           {!tg && (
             <button onClick={() => onAdd(sizeIndex, qty)} className="mt-6 w-full rounded-2xl bg-brand py-4 font-bold active:bg-brand-dark">
-              Savatga qo&apos;shish · {som(price)}
+              {t("Savatga qo'shish")} · {som(price)}
             </button>
           )}
         </div>
@@ -1211,12 +1220,13 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
 }
 
 function Stepper({ qty, onMinus, onPlus, big }: { qty: number; onMinus: () => void; onPlus: () => void; big?: boolean }) {
+  const t = useT();
   const btn = `${big ? "h-11 w-11 text-2xl" : "h-8 w-8 text-lg"} flex items-center justify-center rounded-full bg-card-2 font-bold active:scale-90`;
   return (
     <div className="flex items-center gap-3">
-      <button onClick={onMinus} className={btn} aria-label="Kamaytirish">−</button>
+      <button onClick={onMinus} className={btn} aria-label={t("Kamaytirish")}>−</button>
       <span className={`${big ? "text-xl" : ""} min-w-6 text-center font-bold`}>{qty}</span>
-      <button onClick={onPlus} className={btn} aria-label="Ko'paytirish">+</button>
+      <button onClick={onPlus} className={btn} aria-label={t("Ko'paytirish")}>+</button>
     </div>
   );
 }
@@ -1240,12 +1250,13 @@ function Segmented({ value, onChange, options }: {
 }
 
 function Totals({ itemsTotal, deliveryFee, total }: { itemsTotal: number; deliveryFee?: number; total?: number }) {
+  const t = useT();
   return (
     <div className="mt-6 space-y-2 rounded-2xl bg-card p-4 text-sm">
-      <Row label="Mahsulotlar" value={som(itemsTotal)} />
-      {deliveryFee !== undefined && <Row label="Yetkazib berish" value={deliveryFee ? som(deliveryFee) : "bepul"} />}
+      <Row label={t("Mahsulotlar")} value={som(itemsTotal)} />
+      {deliveryFee !== undefined && <Row label={t("Yetkazib berish")} value={deliveryFee ? som(deliveryFee) : t("bepul")} />}
       <div className="border-t border-line pt-2">
-        <Row label={<b className="text-base">Jami</b>} value={<b className="text-base text-gold">{som(total ?? itemsTotal)}</b>} />
+        <Row label={<b className="text-base">{t("Jami")}</b>} value={<b className="text-base text-gold">{som(total ?? itemsTotal)}</b>} />
       </div>
     </div>
   );
@@ -1276,15 +1287,17 @@ function Page({ title, onBack, children }: { title: string; onBack?: () => void;
 }
 
 function StatusChip({ status }: { status: string }) {
+  const t = useT();
   const color =
     status === "done" ? "bg-green-500/15 text-green-300"
     : status === "cancelled" ? "bg-red-500/15 text-red-300"
     : "bg-brand/15 text-brand";
-  return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${color}`}>{STATUS_LABEL[status] ?? status}</span>;
+  return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${color}`}>{t(STATUS_LABEL[status] ?? status)}</span>;
 }
 
 /** Buyurtma bosqichlari (progress) — bot xabaridagi kabi, lekin saytда chiroyliroq */
 function OrderTimeline({ order }: { order: MyOrder }) {
+  const t = useT();
   const steps = orderSteps(order.status, order.type, (order.history ?? []).map((h) => h.status));
   const n = steps.length;
   const activeIdx = steps.findIndex((s) => s.state === "current");
@@ -1310,7 +1323,7 @@ function OrderTimeline({ order }: { order: MyOrder }) {
               {s.state === "done" ? "✓" : s.state === "current" ? s.emoji : ""}
             </div>
             <span className={`mt-1 text-center text-[10px] leading-tight ${s.state === "current" ? "font-bold text-brand" : s.state === "done" ? "text-white/70" : "text-muted"}`}>
-              {s.label}
+              {t(s.label)}
             </span>
           </div>
         ))}

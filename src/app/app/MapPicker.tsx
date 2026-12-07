@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 import type * as LT from "leaflet";
+import { useT } from "@/components/LangProvider";
 
 type LatLng = { lat: number; lng: number };
 
@@ -27,6 +28,7 @@ function pinIcon(L: typeof LT) {
 const FALLBACK: LatLng = { lat: 40.2, lng: 67.9 }; // O'zbekiston (keng ko'rinish) — markaz sozlanmagan holat uchun
 
 export default function MapPicker({ value, onChange, center, radiusKm, heightClass = "h-60" }: Props) {
+  const t = useT();
   const elRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LT.Map | null>(null);
   const markerRef = useRef<LT.Marker | null>(null);
@@ -142,9 +144,9 @@ export default function MapPicker({ value, onChange, center, radiusKm, heightCla
     <div>
       <div ref={elRef} className={`${heightClass} w-full overflow-hidden rounded-xl border border-line`} style={{ background: "#1d1611" }} />
       <div className="mt-2 flex items-center justify-between gap-2">
-        <p className="text-xs text-muted">Pinni suring yoki xaritaga bosib yetkazish nuqtasini belgilang</p>
+        <p className="text-xs text-muted">{t("Pinni suring yoki xaritaga bosib yetkazish nuqtasini belgilang")}</p>
         <button type="button" onClick={useMyLocation} className="shrink-0 rounded-lg border border-line bg-card-2 px-3 py-1.5 text-xs font-semibold text-brand">
-          📍 Mening joylashuvim
+          📍 {t("Mening joylashuvim")}
         </button>
       </div>
     </div>
