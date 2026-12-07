@@ -7,6 +7,7 @@ import {
   Customer, getSettings, nextOrderNumber, Order, OrderDoc, OrderStatus, PAYMENT_METHODS, Product,
 } from "./models";
 import { discountedPrice, formatTime, nextStatuses, PAYMENT_LABEL, som, STATUS_LABEL } from "./format";
+import { inDeliveryZone } from "./geo";
 import type { TgUser } from "./telegram-auth";
 
 let _api: Api | null = null;
@@ -74,8 +75,16 @@ export async function createOrder(user: TgUser | null, input: OrderInput, meta: 
   await connectDB();
   const settings = await getSettings();
   if (!settings.isOpen) throw new OrderError("Hozir buyurtma qabul qilinmayapti. Ish vaqti: " + settings.workHours);
-  if (input.type === "delivery" && !input.address && !input.location) {
-    throw new OrderError("Yetkazib berish manzilini kiriting yoki joylashuvni yuboring");
+  if (input.type === "delivery") {
+    if (!input.location) {
+      throw new OrderError("Yetkazish nuqtasini xaritada belgilang");
+    }
+    if (!inDeliveryZone(input.location, { lat: settings.lat, lng: settings.lng }, settings.deliveryRadiusKm)) {
+      throw new OrderError(
+        `Kechirasiz, bu nuqta yetkazib berish zonasidan tashqarida (${settings.deliveryRadiusKm} km radius). ` +
+          `Iltimos, zona ichidagi manzilni belgilang yoki operator bilan bog'laning.`,
+      );
+    }
   }
 
   const isWeb = user === null;

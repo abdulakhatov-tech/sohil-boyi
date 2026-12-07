@@ -3,8 +3,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
+import dynamic from "next/dynamic";
 import { getTg, TgWebApp } from "@/lib/telegram-webapp";
 import { discountedPrice, som, STATUS_LABEL } from "@/lib/format";
+import { inDeliveryZone, isDeliveryZoneSet } from "@/lib/geo";
+
+// Xarita faqat brauzerда yuklanadi (Leaflet window'ga tayanadi)
+const MapPicker = dynamic(() => import("./MapPicker"), {
+  ssr: false,
+  loading: () => <div className="h-60 w-full animate-pulse rounded-xl border border-line bg-card-2" />,
+});
 
 // ---------- Tiplar ----------
 interface Size { label: string; price: number }
@@ -13,6 +21,7 @@ interface CategoryT { id: string; name: string; emoji: string; products: Product
 interface Shop {
   name: string; slogan: string; phone: string; address: string; workHours: string;
   deliveryFee: number; minOrder: number; isOpen: boolean; botUsername: string | null; instagram: string | null;
+  lat: number | null; lng: number | null; deliveryRadiusKm: number;
 }
 interface CartLine { productId: string; sizeIndex: number; qty: number }
 interface MyOrder {
@@ -75,7 +84,6 @@ export default function MiniApp() {
   const [type, setType] = useState<"delivery" | "pickup">("delivery");
   const [address, setAddress] = useState("");
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
-  const [geoStatus, setGeoStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [comment, setComment] = useState("");
   const [payment, setPayment] = useState<Payment>("cash");
   const [submitting, setSubmitting] = useState(false);
@@ -152,6 +160,11 @@ export default function MiniApp() {
   const total = itemsTotal + deliveryFee;
   const belowMin = !!shop?.minOrder && itemsTotal < shop.minOrder;
 
+  // Yetkazib berish zonasi
+  const zoneCenter = shop && shop.lat != null && shop.lng != null ? { lat: shop.lat, lng: shop.lng } : null;
+  const zoneOn = shop ? isDeliveryZoneSet(zoneCenter, shop.deliveryRadiusKm) : false;
+  const pinInZone = !geo || !shop ? true : inDeliveryZone(geo, zoneCenter, shop.deliveryRadiusKm);
+
   // ---------- Filtrlar (kategoriya + chegirma + narx + qidiruv) ----------
   // Barcha mahsulotlar (kategoriya belgisi bilan) va eng arzon narxi
   const allProducts = useMemo(
@@ -215,20 +228,6 @@ export default function MiniApp() {
   }, []);
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
-  const requestLocation = useCallback(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) { setGeoStatus("error"); return; }
-    setGeoStatus("loading");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setGeo({ lat: +pos.coords.latitude.toFixed(6), lng: +pos.coords.longitude.toFixed(6) });
-        setGeoStatus("done");
-        haptic("medium");
-      },
-      () => setGeoStatus("error"),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-    );
-  }, [haptic]);
-
   const addToCart = (productId: string, sizeIndex: number, qty: number) => {
     setCart((c) => {
       const i = c.findIndex((l) => l.productId === productId && l.sizeIndex === sizeIndex);
@@ -257,7 +256,12 @@ export default function MiniApp() {
     setFormError("");
     if (!name.trim()) return setFormError("Ismingizni kiriting");
     if (phone.replace(/\D/g, "").length < 9) return setFormError("Telefon raqamingizni to'liq kiriting");
-    if (type === "delivery" && address.trim().length < 3 && !geo) return setFormError("Manzilni kiriting yoki joylashuvni yuboring");
+    if (type === "delivery") {
+      if (!geo) return setFormError("Yetkazish nuqtasini xaritada belgilang");
+      const c = shop && shop.lat != null && shop.lng != null ? { lat: shop.lat, lng: shop.lng } : null;
+      if (shop && !inDeliveryZone(geo, c, shop.deliveryRadiusKm))
+        return setFormError(`Bu nuqta yetkazib berish zonasidan tashqarida (${shop.deliveryRadiusKm} km). Zona ichidagi manzilni belgilang.`);
+    }
     if (belowMin) return setFormError(`Minimal buyurtma: ${som(shop!.minOrder)}`);
 
     setSubmitting(true);
@@ -286,7 +290,6 @@ export default function MiniApp() {
       setCart([]);
       setComment("");
       setGeo(null);
-      setGeoStatus("idle");
       setView("done");
       setMyOrders(null);
     } catch (e) {
@@ -630,35 +633,27 @@ export default function MiniApp() {
 
           {type === "delivery" ? (
             <>
-              <Field label="Manzil">
-                <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} className={inputCls}
-                  placeholder="Mahalla, ko'cha, uy raqami, mo'ljal" />
+              <Field label="Yetkazish nuqtasi (xaritada)">
+                <MapPicker
+                  value={geo}
+                  onChange={(p) => setGeo(p)}
+                  center={zoneCenter}
+                  radiusKm={shop.deliveryRadiusKm}
+                />
               </Field>
-              <div className="-mt-2 mb-4">
-                <button
-                  type="button"
-                  onClick={requestLocation}
-                  disabled={geoStatus === "loading"}
-                  className={`flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-sm font-semibold transition disabled:opacity-60 ${
-                    geo ? "border-green-500/50 bg-green-500/10 text-green-300" : "border-line bg-card-2 text-muted"
-                  }`}
-                >
-                  {geoStatus === "loading" ? "📍 Aniqlanmoqda..." : geo ? "✅ Joylashuv biriktirildi" : "📍 Joriy joylashuvni yuborish"}
-                </button>
-                {geo && (
-                  <div className="mt-1.5 flex items-center justify-between text-xs">
-                    <a href={`https://maps.google.com/?q=${geo.lat},${geo.lng}`} target="_blank" rel="noopener noreferrer" className="text-brand">
-                      Xaritada tekshirish →
-                    </a>
-                    <button type="button" onClick={() => { setGeo(null); setGeoStatus("idle"); }} className="text-muted">
-                      Bekor qilish
-                    </button>
-                  </div>
-                )}
-                {geoStatus === "error" && (
-                  <p className="mt-1.5 text-xs text-gold">Joylashuvni olib bo&apos;lmadi. Brauzerda ruxsat bering yoki manzilni qo&apos;lda yozing.</p>
-                )}
-              </div>
+              {zoneOn && (
+                <p className={`-mt-2 mb-2 text-xs ${geo ? (pinInZone ? "text-green-400" : "text-gold") : "text-muted"}`}>
+                  {!geo
+                    ? `🛵 Yetkazish zonasi: ${shop.deliveryRadiusKm} km. Nuqtani zona (to'q sariq doira) ichida belgilang.`
+                    : pinInZone
+                      ? "✅ Nuqta yetkazish zonasi ichida."
+                      : `⚠️ Bu nuqta zonadan tashqarida (${shop.deliveryRadiusKm} km). Qabul qilinmaydi.`}
+                </p>
+              )}
+              <Field label="Qo'shimcha (uy/kvartira, mo'ljal) — ixtiyoriy">
+                <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} className={inputCls}
+                  placeholder="Masalan: 3-uy, 2-qavat, do'kon yonida" />
+              </Field>
             </>
           ) : (
             <p className="mb-4 rounded-xl bg-card p-3 text-sm text-muted">📍 Olib ketish manzili: {shop.address}</p>

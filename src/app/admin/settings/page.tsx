@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { api } from "@/components/admin/api";
 import { Button, Card, ErrorText, inputCls, Label, Toggle } from "@/components/admin/ui";
+
+const MapPicker = dynamic(() => import("@/app/app/MapPicker"), {
+  ssr: false,
+  loading: () => <div className="h-60 w-full animate-pulse rounded-xl border border-line bg-card-2" />,
+});
 
 interface Settings {
   shopName: string; slogan: string; phone: string; address: string; workHours: string;
   deliveryFee: number; minOrder: number; isOpen: boolean; instagram: string; adminChatId: number | null;
+  lat: number | null; lng: number | null; deliveryRadiusKm: number;
 }
 
 export default function SettingsPage() {
@@ -29,6 +36,7 @@ export default function SettingsPage() {
           shopName: s.shopName, slogan: s.slogan, phone: s.phone, address: s.address, workHours: s.workHours,
           deliveryFee: Number(s.deliveryFee) || 0, minOrder: Number(s.minOrder) || 0, isOpen: s.isOpen,
           instagram: s.instagram ?? "", adminChatId: s.adminChatId ? Number(s.adminChatId) : null,
+          lat: s.lat ?? null, lng: s.lng ?? null, deliveryRadiusKm: Number(s.deliveryRadiusKm) || 0,
         },
       });
       setS(settings);
@@ -82,6 +90,33 @@ export default function SettingsPage() {
               className={inputCls} placeholder="-1001234567890" />
           </Label>
         </div>
+        <ErrorText text={error} />
+        {msg && <p className="text-sm text-green-300">{msg}</p>}
+        <Button onClick={() => save()}>Saqlash</Button>
+      </Card>
+
+      <Card className="space-y-4">
+        <div>
+          <h2 className="font-bold">🛵 Yetkazib berish zonasi</h2>
+          <p className="text-sm text-muted">
+            Do&apos;kon joyini xaritada belgilang va radiusni kiriting. Mijoz yetkazish nuqtasini shu doira ichida belgilashi shart —
+            tashqaridagi buyurtma avtomatik rad etiladi. Radius 0 bo&apos;lsa — tekshiruv o&apos;chiq.
+          </p>
+        </div>
+        <Label text="Zona radiusi (km, 0 = cheklovsiz)">
+          <input value={s.deliveryRadiusKm ?? 0} inputMode="decimal"
+            onChange={(e) => set("deliveryRadiusKm", Number(e.target.value.replace(/[^\d.]/g, "")) || 0)}
+            className={inputCls} placeholder="5" />
+        </Label>
+        <MapPicker
+          value={s.lat != null && s.lng != null ? { lat: s.lat, lng: s.lng } : null}
+          onChange={(p) => setS({ ...s, lat: p.lat, lng: p.lng })}
+          center={s.lat != null && s.lng != null ? { lat: s.lat, lng: s.lng } : null}
+          radiusKm={Number(s.deliveryRadiusKm) || 0}
+        />
+        <p className="text-xs text-muted">
+          {s.lat != null && s.lng != null ? `📍 Markaz: ${s.lat}, ${s.lng}` : "Markaz belgilanmagan"}
+        </p>
         <ErrorText text={error} />
         {msg && <p className="text-sm text-green-300">{msg}</p>}
         <Button onClick={() => save()}>Saqlash</Button>

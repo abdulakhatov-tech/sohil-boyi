@@ -37,6 +37,9 @@ export const settingsInput = z.object({
   isOpen: z.boolean(),
   instagram: z.string().trim().max(200),
   adminChatId: z.number().int().nullable(),
+  lat: z.number().min(-90).max(90).nullable(),
+  lng: z.number().min(-180).max(180).nullable(),
+  deliveryRadiusKm: z.number().min(0).max(100),
 });
 
 export const broadcastInput = z.object({

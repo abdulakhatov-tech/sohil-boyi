@@ -138,6 +138,11 @@ const settingsSchema = new Schema({
   deliveryFee: { type: Number, default: 0 },
   minOrder: { type: Number, default: 0 },
   isOpen: { type: Boolean, default: true },
+  // Yetkazib berish zonasi: do'kon (markaz) koordinatasi va radius (km).
+  // radius 0 yoki markaz bo'sh bo'lsa — zona tekshiruvi o'chiq.
+  lat: { type: Number, default: null },
+  lng: { type: Number, default: null },
+  deliveryRadiusKm: { type: Number, default: 0 },
   instagram: { type: String, default: "" },
   // Bot ulanganda (getMe) saqlanadi — footer va havolalar uchun
   botUsername: { type: String, default: "" },
