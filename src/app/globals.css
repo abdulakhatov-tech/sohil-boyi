@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0e8c86;
+  --color-brand-dark: #0b6f6a;
+  --color-gold: #f2d399;
+  --color-coral: #ff7a59;
+  --color-ink: #0a2233;
+  --color-card: #102c42;
+  --color-card-2: #163a56;
+  --color-line: #244a63;
+  --color-muted: #8bb6c4;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", "Noto Serif", serif;
+}
+
+html,
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.animate-sheet { animation: sheet-up 0.22s ease-out; }
+.animate-fade { animation: fade-in 0.18s ease-out; }
+.animate-pop { animation: pop 0.3s ease-out; }
+
+/* Rasmsiz mahsulotlar uchun dengizbop placeholder foni */
+.placeholder-food {
+  background-color: #0f2c42;
+  background-image:
+    radial-gradient(135% 120% at 50% -15%, rgba(45, 212, 191, 0.26), transparent 58%),
+    radial-gradient(120% 120% at 50% 118%, rgba(242, 211, 153, 0.14), transparent 55%);
+}
+
+/* Yumshoq pastki qism soyasi (fade) */
+.mask-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
+.animate-float { animation: float-slow 6s ease-in-out infinite; }
+
+/* "Savatga qo'shildi" toast — pastdan ko'tarilib chiqadi */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-toast { animation: toast-in 0.2s ease-out; }
