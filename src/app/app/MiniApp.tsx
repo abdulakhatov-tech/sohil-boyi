@@ -371,6 +371,31 @@ export default function MiniApp() {
     showToast(missing ? `Savatга qo'shildi · ${missing} ta taom hozir yo'q` : "Savatга qo'shildi 🔁");
   };
 
+  // Mijoz o'z buyurtmasini bekor qiladi (faqat "new" holatда)
+  const cancelOrder = (o: MyOrder) => {
+    const doCancel = async () => {
+      haptic("medium");
+      const token = tg ? undefined : loadWebOrders().find((r) => r.id === o.id)?.token;
+      try {
+        const r = await fetch("/api/orders/cancel", {
+          method: "POST",
+          headers: { "content-type": "application/json", ...(tg ? { "x-telegram-init-data": tg.initData } : {}) },
+          body: JSON.stringify({ id: o.id, token }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error ?? "Xatolik");
+        tg?.HapticFeedback?.notificationOccurred("success");
+        showToast("Buyurtма bekor qilindi");
+        loadMyOrders();
+      } catch (e) {
+        showToast(e instanceof Error ? e.message : "Bekor qilib bo'lmadi");
+      }
+    };
+    const msg = `#${o.number} buyurtмани bekor qilasizmi?`;
+    if (tg?.showConfirm) tg.showConfirm(msg, (ok) => { if (ok) doCancel(); });
+    else if (typeof window !== "undefined" && window.confirm(msg)) doCancel();
+  };
+
   const loadMyOrders = useCallback(async () => {
     if (tg) {
       const r = await fetch("/api/orders/mine", { headers: { "x-telegram-init-data": tg.initData } });
@@ -841,12 +866,31 @@ export default function MiniApp() {
                     <span className="text-muted">{new Date(o.createdAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
                     <span className="font-bold text-gold">{som(o.total)}</span>
                   </div>
-                  <button
-                    onClick={() => reorder(o)}
-                    className="mt-3 w-full rounded-xl border border-brand/40 bg-brand/10 py-2.5 text-sm font-semibold text-brand transition active:scale-[0.99]"
-                  >
-                    🔁 Yana buyurtma
-                  </button>
+                  {o.status === "done" || o.status === "cancelled" ? (
+                    <button
+                      onClick={() => reorder(o)}
+                      className="mt-3 w-full rounded-xl border border-brand/40 bg-brand/10 py-2.5 text-sm font-semibold text-brand transition active:scale-[0.99]"
+                    >
+                      🔁 Yana buyurtma
+                    </button>
+                  ) : (
+                    <div className="mt-3 flex gap-2">
+                      <a
+                        href={`tel:${(shop.phone || "").replace(/[^\d+]/g, "")}`}
+                        className="flex-1 rounded-xl border border-line bg-card-2 py-2.5 text-center text-sm font-semibold text-white transition active:scale-[0.99]"
+                      >
+                        📞 Qo&apos;ng&apos;iroq
+                      </a>
+                      {o.status === "new" && (
+                        <button
+                          onClick={() => cancelOrder(o)}
+                          className="flex-1 rounded-xl border border-red-500/40 bg-red-500/10 py-2.5 text-sm font-semibold text-red-300 transition active:scale-[0.99]"
+                        >
+                          ✕ Bekor qilish
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
               <button onClick={loadMyOrders} className="w-full py-3 text-sm text-muted">↻ Yangilash</button>

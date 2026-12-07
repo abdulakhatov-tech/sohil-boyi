@@ -29,6 +29,7 @@ export interface TgWebApp {
     notificationOccurred(t: "error" | "success" | "warning"): void;
   };
   showAlert(msg: string, cb?: () => void): void;
+  showConfirm?(msg: string, cb: (ok: boolean) => void): void;
   requestContact?(cb: (ok: boolean, res?: { responseUnsafe?: { contact?: { phone_number?: string } } }) => void): void;
 }
 
