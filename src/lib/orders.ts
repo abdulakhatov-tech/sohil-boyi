@@ -369,14 +369,20 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus, by
 
   const api = tgApi();
   const tasks: Promise<unknown>[] = [];
+  // Bir buyurtma uchun admin guruhida ikki interaktiv karta bo'lishi mumkin:
+  // (1) asl karta va (2) "qabul qilinmadi" eslatмаси. Qaysi biri bosilmasin,
+  // ikkalasi ham bir xil holatni ko'rsatishi uchun ikkalasini ham tahrirlaymiz.
+  const cardText = `${adminOrderText(updated)}\n<i>— ${esc(by)}</i>`;
+  const cardOpts = {
+    reply_markup: adminOrderKeyboard(updated),
+    parse_mode: "HTML" as const,
+    link_preview_options: { is_disabled: true },
+  };
   if (updated.adminChatId && updated.adminMessageId) {
-    tasks.push(
-      api.editMessageText(updated.adminChatId, updated.adminMessageId, `${adminOrderText(updated)}\n<i>— ${esc(by)}</i>`, {
-        reply_markup: adminOrderKeyboard(updated),
-        parse_mode: "HTML",
-        link_preview_options: { is_disabled: true },
-      }),
-    );
+    tasks.push(api.editMessageText(updated.adminChatId, updated.adminMessageId, cardText, cardOpts));
+  }
+  if (updated.adminChatId && updated.staleMessageId && updated.staleMessageId !== updated.adminMessageId) {
+    tasks.push(api.editMessageText(updated.adminChatId, updated.staleMessageId, cardText, cardOpts));
   }
   // Mijozga: alohida xabar o'rniga mavjud "holat kartasi"ni tahrirlaymiz (chalkashmasin).
   // Xabar topilmasa yoki tahrir bo'lmasa (o'chirilgan/eski), yangi xabar yuboriladi.
@@ -446,7 +452,7 @@ export async function remindStaleOrders() {
       `💰 ${som(o.total ?? 0)}\n\n` +
       `Iltimos, tezda qabul qiling yoki mijoz bilan bog'laning.`;
     try {
-      await api.sendMessage(chatId, text, {
+      const msg = await api.sendMessage(chatId, text, {
         reply_markup: adminOrderKeyboard(o),
         parse_mode: "HTML",
         link_preview_options: { is_disabled: true },
@@ -454,6 +460,13 @@ export async function remindStaleOrders() {
           ? { reply_parameters: { message_id: o.adminMessageId, allow_sending_without_reply: true } }
           : {}),
       });
+      // Eslatма kartasining id'sini saqlaymiz — status o'zgarganda asl karта bilan
+      // birga sinxron tahrirlanishi uchun. adminChatId yo'q bo'lsa (asl karта yuborilmaган)
+      // uни ham to'ldiramiz, toki keyin tahrir topa olsin.
+      await Order.updateOne(
+        { _id: o._id },
+        { staleMessageId: msg.message_id, ...(o.adminChatId ? {} : { adminChatId: chatId }) },
+      );
       reminded++;
     } catch {
       /* yuborilmasa ham buyurtma belgilangan, qayta spam bo'lmaydi */

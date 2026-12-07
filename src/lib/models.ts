@@ -102,6 +102,8 @@ const orderSchema = new Schema(
     history: [{ status: String, at: Date, by: String, _id: false }],
     adminMessageId: Number,
     adminChatId: Number,
+    // "Qabul qilinmadi" eslatмаси xabari id'si — asl karta bilan birga sinxron tahrirlanadi
+    staleMessageId: Number,
     // Mijozga boradigan bitta "holat" xabari id'si — har o'zgarishda shu xabar tahrirlanadi
     customerMessageId: Number,
     // Qabul qilinmay turgani uchun adminlarga eslatma yuborilgan vaqt (bir marta)
