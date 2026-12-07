@@ -21,6 +21,47 @@ export const STATUS_LABEL: Record<string, string> = {
   cancelled: "❌ Bekor qilindi",
 };
 
+// ---------- Mijozga ko'rsatiladigan bosqichlar (bot xabari ham, sayt ham shu manbadan) ----------
+export const CUSTOMER_FLOW: Record<"delivery" | "pickup", string[]> = {
+  delivery: ["new", "accepted", "ready", "on_way", "done"],
+  pickup: ["new", "accepted", "ready", "done"],
+};
+/** Progress qatori uchun qisqa yorliqlar */
+export const STEP_SHORT: Record<string, string> = {
+  new: "Qabul",
+  accepted: "Tasdiq",
+  ready: "Tayyor",
+  on_way: "Yo'lda",
+  done: "Topshir.",
+};
+/** Joriy bosqich belgisi (o'tilganlar ✓, qolganlari bo'sh) */
+export const STEP_EMOJI: Record<string, string> = {
+  new: "🧾",
+  accepted: "👨‍🍳",
+  ready: "✅",
+  on_way: "🚗",
+  done: "📦",
+};
+
+export type StepState = "done" | "current" | "upcoming";
+export interface OrderStep { key: string; label: string; emoji: string; state: StepState }
+
+/** Buyurtma bosqichlari va ularning holati. `doneKeys` — bekor qilinganda o'tilgan bosqichlar. */
+export function orderSteps(status: string, type: string, doneKeys?: string[]): OrderStep[] {
+  const flow = CUSTOMER_FLOW[type === "pickup" ? "pickup" : "delivery"];
+  if (status === "cancelled") {
+    const done = new Set(doneKeys ?? []);
+    return flow.map((k) => ({ key: k, label: STEP_SHORT[k], emoji: STEP_EMOJI[k], state: done.has(k) ? "done" : "upcoming" }));
+  }
+  const idx = flow.indexOf(status);
+  return flow.map((k, i) => ({
+    key: k,
+    label: STEP_SHORT[k],
+    emoji: STEP_EMOJI[k],
+    state: idx >= 0 && i < idx ? "done" : i === idx ? "current" : "upcoming",
+  }));
+}
+
 export const PAYMENT_LABEL: Record<string, string> = {
   cash: "💵 Naqd",
   click: "📲 Click",

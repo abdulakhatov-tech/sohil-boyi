@@ -6,7 +6,7 @@ import { connectDB } from "./db";
 import {
   Customer, getSettings, nextOrderNumber, Order, OrderDoc, OrderStatus, PAYMENT_METHODS, Product,
 } from "./models";
-import { discountedPrice, formatTime, nextStatuses, PAYMENT_LABEL, som, STATUS_LABEL } from "./format";
+import { discountedPrice, formatTime, nextStatuses, orderSteps, PAYMENT_LABEL, som, STATUS_LABEL } from "./format";
 import { inDeliveryZone } from "./geo";
 import type { TgUser } from "./telegram-auth";
 
@@ -280,7 +280,18 @@ const CUSTOMER_STATUS: Partial<Record<OrderStatus, { emoji: string; title: strin
   cancelled: { emoji: "❌", title: "Bekor qilindi", body: "Afsuski, buyurtmangiz bekor qilindi." },
 };
 
-/** Mijozga boradigan yagona xabar matni — tafsilotlar + joriy holat */
+/** Ixcham progress qatori: o'tilganlar ✅, joriysi ajratilган, qolganlari ⚪️. */
+function progressStrip(o: OrderDoc): string {
+  const steps = orderSteps(o.status, o.type, (o.history ?? []).map((h) => h.status ?? ""));
+  const line = steps
+    .map((s) =>
+      s.state === "done" ? `✅ ${s.label}` : s.state === "current" ? `${s.emoji} <b>${s.label}</b>` : `⚪️ ${s.label}`,
+    )
+    .join(" · ");
+  return o.status === "cancelled" ? `${line}\n❌ <b>Bekor qilindi</b>` : line;
+}
+
+/** Mijozga boradigan yagona xabar matni — bosqichlar qatori + tafsilotlar + joriy holat */
 function customerCardText(o: OrderDoc, phone?: string) {
   const info = CUSTOMER_STATUS[o.status] ?? CUSTOMER_STATUS.new!;
   const lines = o.items.map(
@@ -290,6 +301,7 @@ function customerCardText(o: OrderDoc, phone?: string) {
   const contact = o.status === "cancelled" && phone ? `\n\n📞 Savollar bo'lsa: ${esc(phone)}` : "";
   return (
     `${info.emoji} <b>Buyurtma #${o.number} — ${info.title}</b>\n` +
+    `\n${progressStrip(o)}\n` +
     `\n${lines.join("\n")}` +
     (o.deliveryFee ? `\n• Yetkazib berish — ${som(o.deliveryFee)}` : "") +
     `\n\n💰 Jami: <b>${som(o.total ?? 0)}</b>` +

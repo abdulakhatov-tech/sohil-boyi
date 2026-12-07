@@ -36,6 +36,7 @@ export async function POST(req: Request) {
       type: o.type,
       createdAt: o.createdAt,
       items: o.items.map((i) => ({ name: i.name, size: i.size, qty: i.qty })),
+      history: (o.history ?? []).map((h) => ({ status: h.status, at: h.at })),
     })),
   });
 }

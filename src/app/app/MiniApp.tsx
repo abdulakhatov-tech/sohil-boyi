@@ -5,7 +5,7 @@ import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
 import dynamic from "next/dynamic";
 import { getTg, TgWebApp } from "@/lib/telegram-webapp";
-import { discountedPrice, som, STATUS_LABEL } from "@/lib/format";
+import { discountedPrice, orderSteps, som, STATUS_LABEL } from "@/lib/format";
 import { inDeliveryZone, isDeliveryZoneSet } from "@/lib/geo";
 
 // Xarita faqat brauzerда yuklanadi (Leaflet window'ga tayanadi)
@@ -27,6 +27,7 @@ interface CartLine { productId: string; sizeIndex: number; qty: number }
 interface MyOrder {
   id: string; number: number; status: string; total: number; type: string; createdAt: string;
   items: { name: string; size: string; qty: number }[];
+  history?: { status: string; at: string }[];
 }
 type View = "menu" | "cart" | "checkout" | "done" | "orders";
 type Payment = "cash" | "click" | "card";
@@ -92,6 +93,31 @@ export default function MiniApp() {
   const [myOrders, setMyOrders] = useState<MyOrder[] | null>(null);
   const [hasWebOrders, setHasWebOrders] = useState(false);
 
+  // Holat o'zgarishini aniqlash (ovoz/bildirishnoma uchun) va audio
+  const prevStatusRef = useRef<Record<string, string>>({});
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  // Qisqa "ding" ovozi (fayl kerak emas — WebAudio)
+  const playDing = useCallback(() => {
+    try {
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = audioCtxRef.current ?? (audioCtxRef.current = new Ctx());
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(1320, now + 0.12);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.35, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+      osc.start(now); osc.stop(now + 0.42);
+    } catch { /* ovoz chalib bo'lmadi — jim o'tamiz */ }
+  }, []);
+
   // ---------- Boshlash ----------
   useEffect(() => {
     const t = getTg();
@@ -121,7 +147,10 @@ export default function MiniApp() {
             if (d.profile.phone) setPhone(d.profile.phone);
             if (d.profile.address) setAddress(d.profile.address);
           }
-          if (d?.orders) setMyOrders(d.orders);
+          if (d?.orders) {
+            prevStatusRef.current = Object.fromEntries((d.orders as MyOrder[]).map((o) => [o.id, o.status]));
+            setMyOrders(d.orders);
+          }
         })
         .catch(() => {});
     } else {
@@ -301,10 +330,24 @@ export default function MiniApp() {
     }
   }, [tg, name, phone, type, address, geo, comment, payment, lines, belowMin, shop]);
 
+  // Yangi ma'lumotни qo'llaymiz va holat o'zgargan bo'lsa ovoz/bildirishnoma beramiz
+  const applyOrders = useCallback((orders: MyOrder[]) => {
+    const prev = prevStatusRef.current;
+    const hadPrev = Object.keys(prev).length > 0;
+    const changed = orders.some((o) => prev[o.id] && prev[o.id] !== o.status);
+    prevStatusRef.current = Object.fromEntries(orders.map((o) => [o.id, o.status]));
+    setMyOrders(orders);
+    if (hadPrev && changed) {
+      playDing();
+      tg?.HapticFeedback?.notificationOccurred("success");
+      showToast("🔔 Buyurtma holati yangilandi");
+    }
+  }, [playDing, showToast, tg]);
+
   const loadMyOrders = useCallback(async () => {
     if (tg) {
       const r = await fetch("/api/orders/mine", { headers: { "x-telegram-init-data": tg.initData } });
-      if (r.ok) setMyOrders((await r.json()).orders);
+      if (r.ok) applyOrders((await r.json()).orders ?? []);
     } else {
       const refs = loadWebOrders();
       if (refs.length === 0) { setMyOrders([]); return; }
@@ -313,9 +356,9 @@ export default function MiniApp() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ orders: refs }),
       });
-      if (r.ok) setMyOrders((await r.json()).orders);
+      if (r.ok) applyOrders((await r.json()).orders ?? []);
     }
-  }, [tg]);
+  }, [tg, applyOrders]);
 
   // ---------- Telegram MainButton / BackButton ----------
   const mainAction = useRef<() => void>(() => {});
@@ -360,6 +403,28 @@ export default function MiniApp() {
     if (view === "orders") loadMyOrders();
     window.scrollTo({ top: 0 });
   }, [view, loadMyOrders]);
+
+  // "Buyurtmalarim" ochiq turganda holatni avtomatik yangilab turamiz (har 15 s), faqat sahifa ko'rinib turganда.
+  useEffect(() => {
+    if (view !== "orders") return;
+    const tick = () => { if (document.visibilityState === "visible") loadMyOrders(); };
+    const id = setInterval(tick, 15000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); };
+  }, [view, loadMyOrders]);
+
+  // Brauzer avtomatik ovozni bloklamasligi uchun birinchi bosishда audio'ni "ochamiz".
+  useEffect(() => {
+    const unlock = () => {
+      try {
+        const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (Ctx) { const ctx = audioCtxRef.current ?? (audioCtxRef.current = new Ctx()); ctx.resume?.().catch(() => {}); }
+      } catch { /* e'tiborsiz */ }
+      window.removeEventListener("pointerdown", unlock);
+    };
+    window.addEventListener("pointerdown", unlock, { once: true });
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
 
   // Kategoriya filtri o'zgarganda tepaga qaytamiz (natijalar yangilanadi)
   const chooseCat = (id: string) => { haptic(); setActiveCat((prev) => (prev === id ? "" : id)); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -737,7 +802,8 @@ export default function MiniApp() {
                   <div className="mt-2 text-sm text-muted">
                     {o.items.map((i) => `${i.name}${i.size ? ` (${i.size})` : ""} × ${i.qty}`).join(", ")}
                   </div>
-                  <div className="mt-2 flex justify-between text-sm">
+                  {o.status !== "done" && o.status !== "cancelled" && <OrderTimeline order={o} />}
+                  <div className="mt-3 flex justify-between text-sm">
                     <span className="text-muted">{new Date(o.createdAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
                     <span className="font-bold text-gold">{som(o.total)}</span>
                   </div>
@@ -1048,6 +1114,42 @@ function StatusChip({ status }: { status: string }) {
     : status === "cancelled" ? "bg-red-500/15 text-red-300"
     : "bg-brand/15 text-brand";
   return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${color}`}>{STATUS_LABEL[status] ?? status}</span>;
+}
+
+/** Buyurtma bosqichlari (progress) — bot xabaridagi kabi, lekin saytда chiroyliroq */
+function OrderTimeline({ order }: { order: MyOrder }) {
+  const steps = orderSteps(order.status, order.type, (order.history ?? []).map((h) => h.status));
+  const n = steps.length;
+  const activeIdx = steps.findIndex((s) => s.state === "current");
+  const doneCount = steps.filter((s) => s.state === "done").length;
+  const filledIdx = activeIdx >= 0 ? activeIdx : Math.max(0, doneCount - 1);
+  const fill = n > 1 ? (filledIdx / (n - 1)) * 100 : 0;
+  return (
+    <div className="mt-3">
+      <div className="relative flex justify-between">
+        <div className="absolute left-3 right-3 top-3 h-0.5 bg-line" />
+        <div className="absolute left-3 top-3 h-0.5 bg-brand transition-all duration-500" style={{ width: `calc((100% - 1.5rem) * ${fill} / 100)` }} />
+        {steps.map((s) => (
+          <div key={s.key} className="relative z-10 flex w-12 flex-col items-center">
+            <div
+              className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] leading-none ${
+                s.state === "done"
+                  ? "bg-brand text-white"
+                  : s.state === "current"
+                    ? "bg-brand text-white ring-4 ring-brand/25"
+                    : "bg-card-2 text-muted ring-1 ring-line"
+              }`}
+            >
+              {s.state === "done" ? "✓" : s.state === "current" ? s.emoji : ""}
+            </div>
+            <span className={`mt-1 text-center text-[10px] leading-tight ${s.state === "current" ? "font-bold text-brand" : s.state === "done" ? "text-white/70" : "text-muted"}`}>
+              {s.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function Centered({ emoji, text, action }: { emoji: string; text: string; action?: { label: string; onClick: () => void } }) {
