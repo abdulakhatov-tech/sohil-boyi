@@ -73,6 +73,7 @@ const orderItemSchema = new Schema(
     size: String,
     price: Number,
     qty: Number,
+    note: String,
   },
   { _id: false },
 );
@@ -89,6 +90,7 @@ const orderSchema = new Schema(
     address: String,
     location: { lat: Number, lng: Number },
     comment: String,
+    scheduledAt: { type: Date, default: null },
     payment: { type: String, enum: PAYMENT_METHODS, required: true },
     itemsTotal: Number,
     deliveryFee: Number,

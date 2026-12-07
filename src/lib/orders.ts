@@ -30,6 +30,7 @@ export const orderInputSchema = z.object({
         productId: z.string().refine((v) => Types.ObjectId.isValid(v)),
         sizeIndex: z.number().int().min(0),
         qty: z.number().int().min(1).max(50),
+        note: z.string().trim().max(200).optional(),
       }),
     )
     .min(1)
@@ -41,6 +42,7 @@ export const orderInputSchema = z.object({
   location: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).optional(),
   comment: z.string().trim().max(300).optional(),
   payment: z.enum(PAYMENT_METHODS),
+  scheduledAt: z.string().datetime().optional(),
 });
 export type OrderInput = z.infer<typeof orderInputSchema>;
 
@@ -102,7 +104,7 @@ export async function createOrder(user: TgUser | null, input: OrderInput, meta: 
     const size = p.sizes[i.sizeIndex];
     if (!size) throw new OrderError(`"${p.name}" uchun o'lcham topilmadi`);
     // Narx bazadan olinadi va chegirma shu yerda qo'llanadi — klient narxiga ishonilmaydi
-    return { productId: p._id, name: p.name, size: size.label ?? "", price: discountedPrice(size.price, p.discountPercent), qty: i.qty };
+    return { productId: p._id, name: p.name, size: size.label ?? "", price: discountedPrice(size.price, p.discountPercent), qty: i.qty, note: i.note || undefined };
   });
 
   const itemsTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
@@ -110,6 +112,19 @@ export async function createOrder(user: TgUser | null, input: OrderInput, meta: 
     throw new OrderError(`Minimal buyurtma: ${som(settings.minOrder)}`);
   }
   const deliveryFee = input.type === "delivery" ? settings.deliveryFee : 0;
+
+  // Rejалashtirilган vaqt (ixtiyoriy): 10 daqiqа — 2 kun oralig'ida
+  let scheduledAt: Date | undefined;
+  if (input.scheduledAt) {
+    const d = new Date(input.scheduledAt);
+    if (isNaN(d.getTime()) || d.getTime() < Date.now() + 10 * 60_000) {
+      throw new OrderError("Rejалashtirilган vaqt kamида 10 daqiqа keyin bo'lsin");
+    }
+    if (d.getTime() > Date.now() + 2 * 24 * 60 * 60_000) {
+      throw new OrderError("Buyurtmани faqат 2 kun ichига rejалashtiring");
+    }
+    scheduledAt = d;
+  }
 
   const accessToken = isWeb ? randomBytes(8).toString("hex") : undefined;
   const order = await Order.create({
@@ -121,6 +136,7 @@ export async function createOrder(user: TgUser | null, input: OrderInput, meta: 
     location: input.type === "delivery" ? input.location : undefined,
     comment: input.comment || undefined,
     payment: input.payment,
+    scheduledAt,
     itemsTotal,
     deliveryFee,
     total: itemsTotal + deliveryFee,
@@ -181,7 +197,9 @@ function mapLink(lat: number, lng: number) {
 
 export function adminOrderText(o: OrderDoc) {
   const items = o.items.map(
-    (i) => `• ${esc(i.name ?? "")}${i.size ? ` (${esc(i.size)})` : ""} × ${i.qty} — <b>${som((i.price ?? 0) * (i.qty ?? 0))}</b>`,
+    (i) =>
+      `• ${esc(i.name ?? "")}${i.size ? ` (${esc(i.size)})` : ""} × ${i.qty} — <b>${som((i.price ?? 0) * (i.qty ?? 0))}</b>` +
+      (i.note ? `\n   💬 <i>${esc(i.note)}</i>` : ""),
   );
 
   // Yetkazib berish / olib ketish qismi
@@ -200,6 +218,7 @@ export function adminOrderText(o: OrderDoc) {
     [
       `🧾 <b>Buyurtma #${o.number}</b> · ${STATUS_LABEL[o.status]}`,
       `🕒 ${formatTime(o.createdAt)}${o.source === "web" ? " · 🌐 Sayt" : ""}`,
+      o.scheduledAt ? `⏰ <b>Rejа: ${formatTime(o.scheduledAt)} gacha</b>` : "",
     ],
     [
       `👤 <b>${esc(o.customer?.name ?? "—")}</b>`,
@@ -296,14 +315,19 @@ function customerCardText(o: OrderDoc, opts?: { phone?: string; etaMin?: number;
   const phone = opts?.phone;
   const info = CUSTOMER_STATUS[o.status] ?? CUSTOMER_STATUS.new!;
   const active = o.status !== "done" && o.status !== "cancelled";
-  const eta =
-    active && opts?.etaMax && opts.etaMax > 0
-      ? o.status === "on_way"
-        ? "\n⏱️ Kuryer yo'lда — tez orада yetib boradi"
-        : `\n⏱️ Taxminan ${opts.etaMin}–${opts.etaMax} daqiqада ${o.type === "delivery" ? "yetkazamiz" : "tayyor bo'ladi"}`
-      : "";
+  const eta = !active
+    ? ""
+    : o.scheduledAt
+      ? `\n⏰ Rejалashtirilган: ${formatTime(o.scheduledAt)} gacha`
+      : opts?.etaMax && opts.etaMax > 0
+        ? o.status === "on_way"
+          ? "\n⏱️ Kuryer yo'lда — tez orада yetib boradi"
+          : `\n⏱️ Taxminan ${opts.etaMin}–${opts.etaMax} daqiqада ${o.type === "delivery" ? "yetkazamiz" : "tayyor bo'ladi"}`
+        : "";
   const lines = o.items.map(
-    (i) => `• ${esc(i.name ?? "")}${i.size ? ` (${esc(i.size)})` : ""} × ${i.qty} — ${som((i.price ?? 0) * (i.qty ?? 0))}`,
+    (i) =>
+      `• ${esc(i.name ?? "")}${i.size ? ` (${esc(i.size)})` : ""} × ${i.qty} — ${som((i.price ?? 0) * (i.qty ?? 0))}` +
+      (i.note ? `\n   💬 ${esc(i.note)}` : ""),
   );
   const where = o.type === "delivery" ? "🚗 Yetkazib berish" : "🏃 Olib ketish";
   const contact = o.status === "cancelled" && phone ? `\n\n📞 Savollar bo'lsa: ${esc(phone)}` : "";
@@ -399,6 +423,8 @@ export async function remindStaleOrders() {
     status: "new",
     createdAt: { $lte: new Date(now - STALE_REMIND_MINUTES * 60_000), $gte: new Date(now - STALE_MAX_AGE_MINUTES * 60_000) },
     staleNotifiedAt: { $exists: false },
+    // Kelажакка rejалashtirilган buyurtмалар hali eslatilmaydi
+    $or: [{ scheduledAt: null }, { scheduledAt: { $exists: false } }, { scheduledAt: { $lte: new Date() } }],
   })
     .select("+staleNotifiedAt")
     .lean<OrderDoc[]>();

@@ -25,6 +25,7 @@ export async function GET(req: Request) {
       createdAt: o.createdAt,
       items: o.items.map((i) => ({ productId: i.productId ? String(i.productId) : null, name: i.name, size: i.size, qty: i.qty })),
       history: (o.history ?? []).map((h) => ({ status: h.status, at: h.at })),
+      scheduledAt: o.scheduledAt ?? null,
     })),
   });
 }

@@ -24,11 +24,12 @@ interface Shop {
   lat: number | null; lng: number | null; deliveryRadiusKm: number;
   etaMin: number; etaMax: number;
 }
-interface CartLine { productId: string; sizeIndex: number; qty: number }
+interface CartLine { productId: string; sizeIndex: number; qty: number; note?: string }
 interface MyOrder {
   id: string; number: number; status: string; total: number; type: string; createdAt: string;
   items: { productId: string | null; name: string; size: string; qty: number }[];
   history?: { status: string; at: string }[];
+  scheduledAt?: string | null;
 }
 type View = "menu" | "cart" | "checkout" | "done" | "orders";
 type Payment = "cash" | "click" | "card";
@@ -87,6 +88,8 @@ export default function MiniApp() {
   const [address, setAddress] = useState("");
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
   const [comment, setComment] = useState("");
+  const [schedule, setSchedule] = useState<"now" | "later">("now");
+  const [scheduledAt, setScheduledAt] = useState(""); // datetime-local qiymati
   const [payment, setPayment] = useState<Payment>("cash");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
@@ -195,6 +198,9 @@ export default function MiniApp() {
   const zoneOn = shop ? isDeliveryZoneSet(zoneCenter, shop.deliveryRadiusKm) : false;
   const pinInZone = !geo || !shop ? true : inDeliveryZone(geo, zoneCenter, shop.deliveryRadiusKm);
 
+  // Rejалashtirish uchun eng erta vaqt (datetime-local, mahalliy): hozir + 10 daqiqа
+  const minDateTime = new Date(Date.now() + 10 * 60000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
   // ---------- Filtrlar (kategoriya + chegirma + narx + qidiruv) ----------
   // Barcha mahsulotlar (kategoriya belgisi bilan) va eng arzon narxi
   const allProducts = useMemo(
@@ -280,6 +286,8 @@ export default function MiniApp() {
     );
   };
   const qtyInCart = (productId: string) => cart.filter((l) => l.productId === productId).reduce((s, l) => s + l.qty, 0);
+  const setItemNote = (productId: string, sizeIndex: number, note: string) =>
+    setCart((c) => c.map((l) => (l.productId === productId && l.sizeIndex === sizeIndex ? { ...l, note } : l)));
 
   // ---------- Buyurtma yuborish ----------
   const submit = useCallback(async () => {
@@ -293,6 +301,11 @@ export default function MiniApp() {
         return setFormError(`Afsus, bu joyda xizmatimiz hozircha mavjud emas. Yetkazib berish faqat ${shop.deliveryRadiusKm} km radiusda. Iltimos, yetkazish nuqtasini zona ichida belgilang.`);
     }
     if (belowMin) return setFormError(`Minimal buyurtma: ${som(shop!.minOrder)}`);
+    if (schedule === "later") {
+      if (!scheduledAt) return setFormError("Buyurtма vaqtини tanlang");
+      const t = new Date(scheduledAt).getTime();
+      if (isNaN(t) || t < Date.now() + 10 * 60000) return setFormError("Vaqt kamида 10 daqiqа keyin bo'lsin");
+    }
 
     setSubmitting(true);
     tg?.MainButton.showProgress();
@@ -301,11 +314,12 @@ export default function MiniApp() {
         method: "POST",
         headers: { "content-type": "application/json", ...(tg ? { "x-telegram-init-data": tg.initData } : {}) },
         body: JSON.stringify({
-          items: lines.map((l) => ({ productId: l.productId, sizeIndex: l.sizeIndex, qty: l.qty })),
+          items: lines.map((l) => ({ productId: l.productId, sizeIndex: l.sizeIndex, qty: l.qty, note: l.note || undefined })),
           name, phone, type, payment,
           address: type === "delivery" ? address : undefined,
           location: type === "delivery" && geo ? geo : undefined,
           comment: comment || undefined,
+          scheduledAt: schedule === "later" && scheduledAt ? new Date(scheduledAt).toISOString() : undefined,
         }),
       });
       const data = await res.json();
@@ -320,6 +334,8 @@ export default function MiniApp() {
       setCart([]);
       setComment("");
       setGeo(null);
+      setSchedule("now");
+      setScheduledAt("");
       setView("done");
       setMyOrders(null);
     } catch (e) {
@@ -329,7 +345,7 @@ export default function MiniApp() {
       setSubmitting(false);
       tg?.MainButton.hideProgress();
     }
-  }, [tg, name, phone, type, address, geo, comment, payment, lines, belowMin, shop]);
+  }, [tg, name, phone, type, address, geo, comment, payment, lines, belowMin, shop, schedule, scheduledAt]);
 
   // Yangi ma'lumotни qo'llaymiz va holat o'zgargan bo'lsa ovoz/bildirishnoma beramiz
   const applyOrders = useCallback((orders: MyOrder[]) => {
@@ -686,17 +702,26 @@ export default function MiniApp() {
             <>
               <div className="space-y-3">
                 {lines.map((l) => (
-                  <div key={`${l.productId}-${l.sizeIndex}`} className="flex items-center gap-3 rounded-2xl bg-card p-3">
-                    <Thumb src={l.product.image} emoji="🍲" emojiSize="text-3xl" className="h-16 w-16 rounded-xl" />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate font-semibold">{l.product.name}</div>
-                      {l.size.label && <div className="text-xs text-muted">{l.size.label}</div>}
-                      <div className="mt-1 flex items-center gap-2 text-sm">
-                        {l.product.discountPercent > 0 && <span className="text-xs text-muted line-through">{som(l.size.price * l.qty)}</span>}
-                        <span className="font-bold text-gold">{som(l.price * l.qty)}</span>
+                  <div key={`${l.productId}-${l.sizeIndex}`} className="rounded-2xl bg-card p-3">
+                    <div className="flex items-center gap-3">
+                      <Thumb src={l.product.image} emoji="🍲" emojiSize="text-3xl" className="h-16 w-16 rounded-xl" />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-semibold">{l.product.name}</div>
+                        {l.size.label && <div className="text-xs text-muted">{l.size.label}</div>}
+                        <div className="mt-1 flex items-center gap-2 text-sm">
+                          {l.product.discountPercent > 0 && <span className="text-xs text-muted line-through">{som(l.size.price * l.qty)}</span>}
+                          <span className="font-bold text-gold">{som(l.price * l.qty)}</span>
+                        </div>
                       </div>
+                      <Stepper qty={l.qty} onMinus={() => changeQty(l.productId, l.sizeIndex, -1)} onPlus={() => changeQty(l.productId, l.sizeIndex, 1)} />
                     </div>
-                    <Stepper qty={l.qty} onMinus={() => changeQty(l.productId, l.sizeIndex, -1)} onPlus={() => changeQty(l.productId, l.sizeIndex, 1)} />
+                    <input
+                      value={l.note ?? ""}
+                      onChange={(e) => setItemNote(l.productId, l.sizeIndex, e.target.value)}
+                      placeholder="Izoh (ixtiyoriy): piyozsiz, achchiqroq..."
+                      maxLength={200}
+                      className="mt-2.5 w-full rounded-lg border border-line bg-card-2 px-3 py-2 text-xs text-white placeholder:text-muted outline-none focus:border-brand"
+                    />
                   </div>
                 ))}
               </div>
@@ -775,6 +800,26 @@ export default function MiniApp() {
           ) : (
             <p className="mb-4 rounded-xl bg-card p-3 text-sm text-muted">📍 Olib ketish manzili: {shop.address}</p>
           )}
+
+          <Field label="Qachon kerak?">
+            <Segmented
+              value={schedule}
+              onChange={(v) => { haptic(); setSchedule(v as "now" | "later"); }}
+              options={[
+                { value: "now", label: "⚡ Hozir" },
+                { value: "later", label: "⏰ Belgilangan vaqt" },
+              ]}
+            />
+            {schedule === "later" && (
+              <input
+                type="datetime-local"
+                value={scheduledAt}
+                min={minDateTime}
+                onChange={(e) => setScheduledAt(e.target.value)}
+                className={`${inputCls} mt-3`}
+              />
+            )}
+          </Field>
 
           <Field label="To'lov (buyurtma olganda)">
             <div className="grid grid-cols-3 gap-2">
@@ -855,11 +900,13 @@ export default function MiniApp() {
                     {o.items.map((i) => `${i.name}${i.size ? ` (${i.size})` : ""} × ${i.qty}`).join(", ")}
                   </div>
                   {o.status !== "done" && o.status !== "cancelled" && <OrderTimeline order={o} />}
-                  {o.status !== "done" && o.status !== "cancelled" && shop.etaMax > 0 && (
+                  {o.status !== "done" && o.status !== "cancelled" && (o.scheduledAt || shop.etaMax > 0) && (
                     <p className="mt-2 text-center text-xs text-muted">
-                      ⏱️ {o.status === "on_way"
-                        ? "Kuryer yo'lда — tez orада yetib boradi"
-                        : `Taxminan ${shop.etaMin}–${shop.etaMax} daqiqада ${o.type === "delivery" ? "yetkazamiz" : "tayyor bo'ladi"}`}
+                      {o.scheduledAt
+                        ? `⏰ Rejалashtirilган: ${new Date(o.scheduledAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
+                        : o.status === "on_way"
+                          ? "⏱️ Kuryer yo'lда — tez orада yetib boradi"
+                          : `⏱️ Taxminan ${shop.etaMin}–${shop.etaMax} daqiqада ${o.type === "delivery" ? "yetkazamiz" : "tayyor bo'ladi"}`}
                     </p>
                   )}
                   <div className="mt-3 flex justify-between text-sm">
