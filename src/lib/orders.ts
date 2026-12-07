@@ -81,7 +81,7 @@ export async function createOrder(user: TgUser | null, input: OrderInput, meta: 
     }
     if (!inDeliveryZone(input.location, { lat: settings.lat, lng: settings.lng }, settings.deliveryRadiusKm)) {
       throw new OrderError(
-        `Kechirasiz, bu nuqta yetkazib berish zonasidan tashqarida (${settings.deliveryRadiusKm} km radius). ` +
+        `Afsus, bu joyda xizmatimiz hozircha mavjud emas — yetkazish nuqtasi zonadan tashqarida (${settings.deliveryRadiusKm} km radius). ` +
           `Iltimos, zona ichidagi manzilni belgilang yoki operator bilan bog'laning.`,
       );
     }

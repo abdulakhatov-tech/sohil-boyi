@@ -64,7 +64,7 @@ export default function MapPicker({ value, onChange, center, radiusKm, heightCla
       if (cancelled || !elRef.current || mapRef.current) return;
 
       const start = value ?? center ?? FALLBACK;
-      const zoom = value || center ? 15 : 6;
+      const zoom = value || center ? 15 : 13;
       const map = L.map(elRef.current, { zoomControl: true, attributionControl: true }).setView([start.lat, start.lng], zoom);
       mapRef.current = map;
 
@@ -94,9 +94,10 @@ export default function MapPicker({ value, onChange, center, radiusKm, heightCla
       // Xaritaga bosilsa — pin o'sha joyga
       map.on("click", (e: LT.LeafletMouseEvent) => place(e.latlng.lat, e.latlng.lng));
 
-      // Boshlang'ich pin: tanlangan qiymat, bo'lmasa markaz (bir qadamni tejaydi)
+      // Boshlang'ich pin: FAQAT oldindan tanlangan qiymat bo'lsa (masalan, admin saqlagan markaz).
+      // Mijoz yetkazish nuqtasini ataylab belgilashi shart — markazni avtomatik pin qilib qo'ymaymiz,
+      // aks holda tekshirilmagan buyurtma "zona ichida" deb o'tib ketadi.
       if (value) place(value.lat, value.lng);
-      else if (center) place(center.lat, center.lng);
 
       // Xarita konteyneri kech o'lcham olsa (sheet/animatsiya) — qayta hisoblash
       setTimeout(() => map.invalidateSize(), 200);

@@ -260,7 +260,7 @@ export default function MiniApp() {
       if (!geo) return setFormError("Yetkazish nuqtasini xaritada belgilang");
       const c = shop && shop.lat != null && shop.lng != null ? { lat: shop.lat, lng: shop.lng } : null;
       if (shop && !inDeliveryZone(geo, c, shop.deliveryRadiusKm))
-        return setFormError(`Bu nuqta yetkazib berish zonasidan tashqarida (${shop.deliveryRadiusKm} km). Zona ichidagi manzilni belgilang.`);
+        return setFormError(`Afsus, bu joyda xizmatimiz hozircha mavjud emas. Yetkazib berish faqat ${shop.deliveryRadiusKm} km radiusda. Iltimos, yetkazish nuqtasini zona ichida belgilang.`);
     }
     if (belowMin) return setFormError(`Minimal buyurtma: ${som(shop!.minOrder)}`);
 
@@ -644,10 +644,10 @@ export default function MiniApp() {
               {zoneOn && (
                 <p className={`-mt-2 mb-2 text-xs ${geo ? (pinInZone ? "text-green-400" : "text-gold") : "text-muted"}`}>
                   {!geo
-                    ? `🛵 Yetkazish zonasi: ${shop.deliveryRadiusKm} km. Nuqtani zona (to'q sariq doira) ichida belgilang.`
+                    ? `🛵 Yetkazish manzilini xaritada belgilang (o'zingiz yoki uydagilar uchun). Zona: ${shop.deliveryRadiusKm} km — to'q sariq doira ichida.`
                     : pinInZone
-                      ? "✅ Nuqta yetkazish zonasi ichida."
-                      : `⚠️ Bu nuqta zonadan tashqarida (${shop.deliveryRadiusKm} km). Qabul qilinmaydi.`}
+                      ? "✅ Manzil yetkazish zonasi ichida."
+                      : `⚠️ Afsus, bu joyda xizmatimiz mavjud emas — zonadan tashqarida (${shop.deliveryRadiusKm} km).`}
                 </p>
               )}
               <Field label="Qo'shimcha (uy/kvartira, mo'ljal) — ixtiyoriy">
