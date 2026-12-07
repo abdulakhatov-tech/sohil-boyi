@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useT } from "@/components/LangProvider";
 
 /** Instagram qiymatini to'liq havolaga aylantiradi (@foydalanuvchi yoki to'liq URL). */
 function instagramUrl(v: string | null | undefined): string | null {
@@ -25,6 +28,7 @@ export default function SiteFooter({
   instagram?: string | null;
   className?: string;
 }) {
+  const t = useT();
   const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
   const igUrl = instagramUrl(instagram);
 
@@ -61,7 +65,7 @@ export default function SiteFooter({
       )}
       <p>© {new Date().getFullYear()} {shopName}</p>
       <Link href="/admin" className="mt-2 inline-block text-muted transition hover:text-white">
-        Xodimlar kirishi →
+        {t("Xodimlar kirishi →")}
       </Link>
     </footer>
   );
