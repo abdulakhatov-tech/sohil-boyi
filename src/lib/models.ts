@@ -143,6 +143,9 @@ const settingsSchema = new Schema({
   lat: { type: Number, default: null },
   lng: { type: Number, default: null },
   deliveryRadiusKm: { type: Number, default: 0 },
+  // Taxminiy tayyorlanish/yetkazish vaqti (daqiqa) — mijozга ko'rsatiladi
+  etaMin: { type: Number, default: 25 },
+  etaMax: { type: Number, default: 40 },
   instagram: { type: String, default: "" },
   // Bot ulanganda (getMe) saqlanadi — footer va havolalar uchun
   botUsername: { type: String, default: "" },

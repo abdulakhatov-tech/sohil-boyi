@@ -14,6 +14,7 @@ interface Settings {
   shopName: string; slogan: string; phone: string; address: string; workHours: string;
   deliveryFee: number; minOrder: number; isOpen: boolean; instagram: string; adminChatId: number | null;
   lat: number | null; lng: number | null; deliveryRadiusKm: number;
+  etaMin: number; etaMax: number;
 }
 
 export default function SettingsPage() {
@@ -37,6 +38,7 @@ export default function SettingsPage() {
           deliveryFee: Number(s.deliveryFee) || 0, minOrder: Number(s.minOrder) || 0, isOpen: s.isOpen,
           instagram: s.instagram ?? "", adminChatId: s.adminChatId ? Number(s.adminChatId) : null,
           lat: s.lat ?? null, lng: s.lng ?? null, deliveryRadiusKm: Number(s.deliveryRadiusKm) || 0,
+          etaMin: Number(s.etaMin) || 0, etaMax: Number(s.etaMax) || 0,
         },
       });
       setS(settings);
@@ -84,6 +86,12 @@ export default function SettingsPage() {
           </Label>
           <Label text="Minimal buyurtma (so'm, 0 = cheklovsiz)">
             <input value={s.minOrder} inputMode="numeric" onChange={(e) => set("minOrder", Number(e.target.value.replace(/\D/g, "")))} className={inputCls} />
+          </Label>
+          <Label text="Taxminiy vaqt — eng kam (daqiqa)">
+            <input value={s.etaMin} inputMode="numeric" onChange={(e) => set("etaMin", Number(e.target.value.replace(/\D/g, "")))} className={inputCls} placeholder="25" />
+          </Label>
+          <Label text="Taxminiy vaqt — eng ko'p (daqiqa, 0 = ko'rsatilmaydi)">
+            <input value={s.etaMax} inputMode="numeric" onChange={(e) => set("etaMax", Number(e.target.value.replace(/\D/g, "")))} className={inputCls} placeholder="40" />
           </Label>
           <Label text="Buyurtmalar guruhi ID (/id)">
             <input value={s.adminChatId ?? ""} onChange={(e) => set("adminChatId", e.target.value ? (Number(e.target.value.replace(/[^\d-]/g, "")) || null) : null)}

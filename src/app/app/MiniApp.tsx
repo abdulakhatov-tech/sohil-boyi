@@ -22,11 +22,12 @@ interface Shop {
   name: string; slogan: string; phone: string; address: string; workHours: string;
   deliveryFee: number; minOrder: number; isOpen: boolean; botUsername: string | null; instagram: string | null;
   lat: number | null; lng: number | null; deliveryRadiusKm: number;
+  etaMin: number; etaMax: number;
 }
 interface CartLine { productId: string; sizeIndex: number; qty: number }
 interface MyOrder {
   id: string; number: number; status: string; total: number; type: string; createdAt: string;
-  items: { name: string; size: string; qty: number }[];
+  items: { productId: string | null; name: string; size: string; qty: number }[];
   history?: { status: string; at: string }[];
 }
 type View = "menu" | "cart" | "checkout" | "done" | "orders";
@@ -343,6 +344,32 @@ export default function MiniApp() {
       showToast("🔔 Buyurtma holati yangilandi");
     }
   }, [playDing, showToast, tg]);
+
+  // Qayta buyurtma: o'tgan buyurtmадаги taomlarni (mavjudlarini) savatga qo'shadi
+  const reorder = (o: MyOrder) => {
+    haptic("medium");
+    const adds: CartLine[] = [];
+    let missing = 0;
+    for (const it of o.items) {
+      const p = it.productId ? productById.get(it.productId) : undefined;
+      if (!p) { missing++; continue; }
+      let si = p.sizes.findIndex((s) => s.label === it.size);
+      if (si < 0) si = 0;
+      adds.push({ productId: it.productId as string, sizeIndex: si, qty: it.qty });
+    }
+    if (adds.length === 0) { showToast("Bu taomlar hozir mavjud emas"); return; }
+    setCart((c) => {
+      const next = [...c];
+      for (const a of adds) {
+        const i = next.findIndex((l) => l.productId === a.productId && l.sizeIndex === a.sizeIndex);
+        if (i === -1) next.push(a);
+        else next[i] = { ...next[i], qty: next[i].qty + a.qty };
+      }
+      return next;
+    });
+    setView("cart");
+    showToast(missing ? `Savatга qo'shildi · ${missing} ta taom hozir yo'q` : "Savatга qo'shildi 🔁");
+  };
 
   const loadMyOrders = useCallback(async () => {
     if (tg) {
@@ -803,10 +830,23 @@ export default function MiniApp() {
                     {o.items.map((i) => `${i.name}${i.size ? ` (${i.size})` : ""} × ${i.qty}`).join(", ")}
                   </div>
                   {o.status !== "done" && o.status !== "cancelled" && <OrderTimeline order={o} />}
+                  {o.status !== "done" && o.status !== "cancelled" && shop.etaMax > 0 && (
+                    <p className="mt-2 text-center text-xs text-muted">
+                      ⏱️ {o.status === "on_way"
+                        ? "Kuryer yo'lда — tez orада yetib boradi"
+                        : `Taxminan ${shop.etaMin}–${shop.etaMax} daqiqада ${o.type === "delivery" ? "yetkazamiz" : "tayyor bo'ladi"}`}
+                    </p>
+                  )}
                   <div className="mt-3 flex justify-between text-sm">
                     <span className="text-muted">{new Date(o.createdAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
                     <span className="font-bold text-gold">{som(o.total)}</span>
                   </div>
+                  <button
+                    onClick={() => reorder(o)}
+                    className="mt-3 w-full rounded-xl border border-brand/40 bg-brand/10 py-2.5 text-sm font-semibold text-brand transition active:scale-[0.99]"
+                  >
+                    🔁 Yana buyurtma
+                  </button>
                 </div>
               ))}
               <button onClick={loadMyOrders} className="w-full py-3 text-sm text-muted">↻ Yangilash</button>

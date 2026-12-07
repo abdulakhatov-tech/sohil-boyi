@@ -23,7 +23,7 @@ export async function GET(req: Request) {
       total: o.total,
       type: o.type,
       createdAt: o.createdAt,
-      items: o.items.map((i) => ({ name: i.name, size: i.size, qty: i.qty })),
+      items: o.items.map((i) => ({ productId: i.productId ? String(i.productId) : null, name: i.name, size: i.size, qty: i.qty })),
       history: (o.history ?? []).map((h) => ({ status: h.status, at: h.at })),
     })),
   });

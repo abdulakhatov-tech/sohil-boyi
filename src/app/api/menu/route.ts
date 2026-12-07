@@ -28,6 +28,8 @@ export async function GET() {
       lat: settings.lat ?? null,
       lng: settings.lng ?? null,
       deliveryRadiusKm: settings.deliveryRadiusKm ?? 0,
+      etaMin: settings.etaMin ?? 0,
+      etaMax: settings.etaMax ?? 0,
       instagram: settings.instagram ?? "",
       botUsername: (settings.botUsername || process.env.BOT_USERNAME || "").replace(/^@/, "") || null,
     },

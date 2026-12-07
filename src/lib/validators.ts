@@ -40,6 +40,8 @@ export const settingsInput = z.object({
   lat: z.number().min(-90).max(90).nullable(),
   lng: z.number().min(-180).max(180).nullable(),
   deliveryRadiusKm: z.number().min(0).max(100),
+  etaMin: z.number().min(0).max(600),
+  etaMax: z.number().min(0).max(600),
 });
 
 export const broadcastInput = z.object({

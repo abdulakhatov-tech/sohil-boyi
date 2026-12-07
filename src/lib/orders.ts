@@ -292,8 +292,16 @@ function progressStrip(o: OrderDoc): string {
 }
 
 /** Mijozga boradigan yagona xabar matni — bosqichlar qatori + tafsilotlar + joriy holat */
-function customerCardText(o: OrderDoc, phone?: string) {
+function customerCardText(o: OrderDoc, opts?: { phone?: string; etaMin?: number; etaMax?: number }) {
+  const phone = opts?.phone;
   const info = CUSTOMER_STATUS[o.status] ?? CUSTOMER_STATUS.new!;
+  const active = o.status !== "done" && o.status !== "cancelled";
+  const eta =
+    active && opts?.etaMax && opts.etaMax > 0
+      ? o.status === "on_way"
+        ? "\n⏱️ Kuryer yo'lда — tez orада yetib boradi"
+        : `\n⏱️ Taxminan ${opts.etaMin}–${opts.etaMax} daqiqада ${o.type === "delivery" ? "yetkazamiz" : "tayyor bo'ladi"}`
+      : "";
   const lines = o.items.map(
     (i) => `• ${esc(i.name ?? "")}${i.size ? ` (${esc(i.size)})` : ""} × ${i.qty} — ${som((i.price ?? 0) * (i.qty ?? 0))}`,
   );
@@ -305,7 +313,7 @@ function customerCardText(o: OrderDoc, phone?: string) {
     `\n${lines.join("\n")}` +
     (o.deliveryFee ? `\n• Yetkazib berish — ${som(o.deliveryFee)}` : "") +
     `\n\n💰 Jami: <b>${som(o.total ?? 0)}</b>` +
-    `\n${where}` +
+    `\n${where}${eta}` +
     `\n\n${info.body}${contact}`
   );
 }
@@ -313,7 +321,8 @@ function customerCardText(o: OrderDoc, phone?: string) {
 async function notifyCustomerNew(o: OrderDoc) {
   if (!o.customer?.tgId) return;
   try {
-    const msg = await tgApi().sendMessage(o.customer.tgId, customerCardText(o), { parse_mode: "HTML" });
+    const s = await getSettings();
+    const msg = await tgApi().sendMessage(o.customer.tgId, customerCardText(o, { etaMin: s.etaMin, etaMax: s.etaMax }), { parse_mode: "HTML" });
     await Order.updateOne({ _id: o._id }, { customerMessageId: msg.message_id });
   } catch {
     /* mijoz botni bloklagan/suhbatni o'chirgan bo'lishi mumkin — jim o'tamiz */
@@ -350,7 +359,7 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus, by
   if (CUSTOMER_STATUS[status] && updated.customer?.tgId) {
     const settings = await getSettings();
     const chatId = updated.customer.tgId;
-    const text = customerCardText(updated, settings.phone);
+    const text = customerCardText(updated, { phone: settings.phone, etaMin: settings.etaMin, etaMax: settings.etaMax });
     const sendAndStore = async () => {
       try {
         const m = await api.sendMessage(chatId, text, { parse_mode: "HTML" });
