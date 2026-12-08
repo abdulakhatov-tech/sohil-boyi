@@ -14,9 +14,35 @@
   --font-display: "Helvetica Neue", "Arial Black", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Crimson mavzusi — faqat brand-oilasi ranglari almashadi (yuzalar o'sha-o'sha
+   to'q qoladi). <html data-theme="crimson"> ThemeProvider tomonidan qo'yiladi.
+   html[...] specificity :root dan yuqori, shuning uchun tokenlarni ustun yozadi. */
+html[data-theme="crimson"] {
+  --color-brand: #d02437; /* jonli deep crimson — to'q fonda ham o'qiladi */
+  --color-brand-dark: #a31b2a; /* ilovadagi deep crimson — hover/gradient uchun */
+  --color-coral: #e23b4a;
+}
+
 html,
 body {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Brand rangiga ergashuvchi yumshoq radial "glow" fonlar (hardcoded to'q sariq
+   o'rniga — mavzu bilan birga almashadi). */
+.glow-brand-hero {
+  background: radial-gradient(
+    ellipse 70% 60% at 15% 0%,
+    color-mix(in srgb, var(--color-brand) 22%, transparent),
+    transparent 70%
+  );
+}
+.glow-brand-header {
+  background: radial-gradient(
+    ellipse 30% 140% at 70% 0%,
+    color-mix(in srgb, var(--color-brand) 22%, transparent),
+    transparent 100%
+  );
 }
 
 .no-scrollbar::-webkit-scrollbar {

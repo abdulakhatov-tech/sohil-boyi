@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { LangProvider } from "@/components/LangProvider";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 const SITE_URL = (process.env.APP_URL || "https://sohil-boyi.vercel.app").replace(/\/$/, "");
 const SITE_NAME = "Sohil bo'yi";
@@ -56,8 +57,19 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="uz" suppressHydrationWarning>
+      <head>
+        {/* Saqlangan mavzuni paint'dan oldin qo'yamiz (FOUC/rang sakrashining oldini oladi). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('gg_theme_v1');if(t==='crimson')document.documentElement.dataset.theme=t;}catch(e){}",
+          }}
+        />
+      </head>
       <body className="antialiased">
-        <LangProvider>{children}</LangProvider>
+        <ThemeProvider>
+          <LangProvider>{children}</LangProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

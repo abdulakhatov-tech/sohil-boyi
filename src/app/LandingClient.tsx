@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import SiteFooter from "@/components/SiteFooter";
 import LangSwitcher from "@/components/LangSwitcher";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 import { useT } from "@/components/LangProvider";
 import { discountedPrice, som } from "@/lib/format";
 
@@ -49,13 +50,16 @@ export default function LandingClient({
           <span>🕙 {shop.workHours}</span>
           <span className="hidden sm:inline text-line">•</span>
           <a href={telHref} className="text-white hover:text-brand">📞 {shop.phone}</a>
-          <LangSwitcher className="ml-auto" />
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeSwitcher />
+            <LangSwitcher />
+          </div>
         </div>
       </div>
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_15%_0%,rgba(255,106,26,0.22),transparent_70%)]" />
+        <div className="glow-brand-hero pointer-events-none absolute inset-0" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 md:grid-cols-2 md:py-20">
           <div className="text-center md:text-left">
             <span

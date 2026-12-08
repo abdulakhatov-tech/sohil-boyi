@@ -8,6 +8,8 @@ import dynamic from "next/dynamic";
 import { getTg, TgWebApp } from "@/lib/telegram-webapp";
 import { useT } from "@/components/LangProvider";
 import LangSwitcher from "@/components/LangSwitcher";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
+import { readBrandColor } from "@/components/ThemeProvider";
 import { discountedPrice, orderSteps, som, STATUS_LABEL } from "@/lib/format";
 import { inDeliveryZone, isDeliveryZoneSet } from "@/lib/geo";
 
@@ -465,7 +467,7 @@ export default function MiniApp() {
     // Mahsulot oynasi ochiq bo'lsa, MainButton'ni o'sha oyna boshqaradi
     if (sheet) { tg.BackButton.show(); return; }
     if (mainButton) {
-      tg.MainButton.setParams({ text: mainButton.text, color: "#ff6a1a", text_color: "#ffffff", is_active: !submitting, is_visible: true });
+      tg.MainButton.setParams({ text: mainButton.text, color: readBrandColor(), text_color: "#ffffff", is_active: !submitting, is_visible: true });
     } else tg.MainButton.hide();
     if (view !== "menu" || sheet) tg.BackButton.show();
     else tg.BackButton.hide();
@@ -1023,7 +1025,7 @@ function MenuSkeleton() {
 function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?: () => void; hasOrders: boolean; showHome?: boolean }) {
   const t = useT();
   return (
-    <header className="relative px-4 pb-4 pt-5 md:px-6 md:pt-8 bg-[radial-gradient(ellipse_30%_140%_at_70%_0%,rgba(255,106,26,0.22),transparent_100%)]">
+    <header className="glow-brand-header relative px-4 pb-4 pt-5 md:px-6 md:pt-8">
       <div className="relative flex items-center gap-3">
         <Image src="/logo-sm.png" width={80} height={80} alt={shop.name} priority className="h-14 w-14 rounded-full ring-2 ring-brand/60 md:h-20 md:w-20" />
         <div className="min-w-0 flex-1">
@@ -1034,6 +1036,7 @@ function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?
             {shop.isOpen ? t("Ochiq") : t("Yopiq")} · {shop.workHours}
           </p>
         </div>
+        <ThemeSwitcher />
         <LangSwitcher />
         {showHome && (
           <Link href="/" className="rounded-full border border-line bg-card/70 p-3 text-lg backdrop-blur transition hover:border-brand/40" aria-label={t("Bosh sahifa")} title={t("Bosh sahifa")}>🏠</Link>
@@ -1170,7 +1173,7 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
     return () => tg.MainButton.offClick(cb);
   }, [tg]);
   useEffect(() => {
-    tg?.MainButton.setParams({ text: `${t("Savatga qo'shish")} · ${som(price)}`, color: "#ff6a1a", text_color: "#ffffff", is_visible: true, is_active: true });
+    tg?.MainButton.setParams({ text: `${t("Savatga qo'shish")} · ${som(price)}`, color: readBrandColor(), text_color: "#ffffff", is_visible: true, is_active: true });
   }, [tg, price, t]);
 
   return (

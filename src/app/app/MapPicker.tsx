@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 import type * as LT from "leaflet";
 import { useT } from "@/components/LangProvider";
+import { readBrandColor } from "@/components/ThemeProvider";
 
 type LatLng = { lat: number; lng: number };
 
@@ -48,11 +49,12 @@ export default function MapPicker({ value, onChange, center, radiusKm, heightCla
     const c = centerRef.current;
     const r = radiusRef.current;
     if (c && c.lat != null && c.lng != null && r && r > 0) {
+      const brand = readBrandColor();
       circleRef.current = L.circle([c.lat, c.lng], {
         radius: r * 1000,
-        color: "#ff6a1a",
+        color: brand,
         weight: 1.5,
-        fillColor: "#ff6a1a",
+        fillColor: brand,
         fillOpacity: 0.08,
       }).addTo(map);
     }
