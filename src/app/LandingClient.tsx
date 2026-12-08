@@ -165,10 +165,10 @@ export default function LandingClient({
                   {p.discountPercent > 0 ? (
                     <span className="mt-auto flex flex-col pt-2 leading-tight">
                       <span className="text-[11px] text-muted line-through">{som(p.price)}</span>
-                      <span className="text-[15px] font-extrabold text-gold">{som(discountedPrice(p.price, p.discountPercent))}</span>
+                      <span className="text-[15px] font-extrabold text-price">{som(discountedPrice(p.price, p.discountPercent))}</span>
                     </span>
                   ) : (
-                    <span className="mt-auto pt-2 text-[15px] font-extrabold text-gold">{som(p.price)}</span>
+                    <span className="mt-auto pt-2 text-[15px] font-extrabold text-price">{som(p.price)}</span>
                   )}
                 </div>
               </Link>

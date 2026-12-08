@@ -716,7 +716,7 @@ export default function MiniApp() {
                         {l.size.label && <div className="text-xs text-muted">{l.size.label}</div>}
                         <div className="mt-1 flex items-center gap-2 text-sm">
                           {l.product.discountPercent > 0 && <span className="text-xs text-muted line-through">{som(l.size.price * l.qty)}</span>}
-                          <span className="font-bold text-gold">{som(l.price * l.qty)}</span>
+                          <span className="font-bold text-price">{som(l.price * l.qty)}</span>
                         </div>
                       </div>
                       <Stepper qty={l.qty} onMinus={() => changeQty(l.productId, l.sizeIndex, -1)} onPlus={() => changeQty(l.productId, l.sizeIndex, 1)} />
@@ -864,7 +864,7 @@ export default function MiniApp() {
         <div className="animate-fade flex min-h-dvh flex-col items-center justify-center px-6 text-center">
           <div className="animate-pop mb-4 text-7xl">🎉</div>
           <h1 className="text-2xl font-extrabold">{t("Buyurtma #{n} qabul qilindi!", { n: placed.number })}</h1>
-          <p className="mt-2 text-muted">{t("Jami")}: <span className="font-bold text-gold">{som(placed.total)}</span></p>
+          <p className="mt-2 text-muted">{t("Jami")}: <span className="font-bold text-price">{som(placed.total)}</span></p>
           <p className="mt-4 max-w-xs text-sm text-muted">
             {tg
               ? t("Operator tez orada tasdiqlaydi. Holat o'zgarganda Telegram orqali xabar beramiz.")
@@ -919,7 +919,7 @@ export default function MiniApp() {
                   )}
                   <div className="mt-3 flex justify-between text-sm">
                     <span className="text-muted">{new Date(o.createdAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
-                    <span className="font-bold text-gold">{som(o.total)}</span>
+                    <span className="font-bold text-price">{som(o.total)}</span>
                   </div>
                   {o.status === "done" || o.status === "cancelled" ? (
                     <button
@@ -1125,10 +1125,10 @@ function ProductCard({ product, emoji, inCart, onOpen, onQuickAdd }: {
           {discount > 0 ? (
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-[11px] text-muted line-through">{som(minPrice)}</span>
-              <span className="text-[15px] font-extrabold text-gold">{som(discMin)}</span>
+              <span className="text-[15px] font-extrabold text-price">{som(discMin)}</span>
             </span>
           ) : (
-            <span className="min-w-0 whitespace-nowrap text-[15px] font-extrabold text-gold">{som(minPrice)}</span>
+            <span className="min-w-0 whitespace-nowrap text-[15px] font-extrabold text-price">{som(minPrice)}</span>
           )}
           <button
             onClick={handleAdd}
@@ -1206,7 +1206,7 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
             <Stepper qty={qty} onMinus={() => { haptic(); setQty((q) => Math.max(1, q - 1)); }} onPlus={() => { haptic(); setQty((q) => Math.min(50, q + 1)); }} big />
             <span className="flex flex-col items-end leading-tight">
               {discount > 0 && <span className="text-sm text-muted line-through">{som(origPrice)}</span>}
-              <span className="text-2xl font-extrabold text-gold">{som(price)}</span>
+              <span className="text-2xl font-extrabold text-price">{som(price)}</span>
             </span>
           </div>
 
@@ -1259,7 +1259,7 @@ function Totals({ itemsTotal, deliveryFee, total }: { itemsTotal: number; delive
       <Row label={t("Mahsulotlar")} value={som(itemsTotal)} />
       {deliveryFee !== undefined && <Row label={t("Yetkazib berish")} value={deliveryFee ? som(deliveryFee) : t("bepul")} />}
       <div className="border-t border-line pt-2">
-        <Row label={<b className="text-base">{t("Jami")}</b>} value={<b className="text-base text-gold">{som(total ?? itemsTotal)}</b>} />
+        <Row label={<b className="text-base">{t("Jami")}</b>} value={<b className="text-base text-price">{som(total ?? itemsTotal)}</b>} />
       </div>
     </div>
   );
