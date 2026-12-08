@@ -220,6 +220,9 @@ export function adminOrderText(o: OrderDoc) {
       `🕒 ${formatTime(o.createdAt)}${o.source === "web" ? " · 🌐 Sayt" : ""}`,
       o.scheduledAt ? `⏰ <b>Rejа: ${formatTime(o.scheduledAt)} gacha</b>` : "",
     ],
+    // Bosqichli holat qatori — adminlar buyurtma qay bosqichda ekanini kuzatib boradi
+    // (mijoz kartasidagidek). Har holat o'zgarganda bu karta ham tahrirlanadi.
+    [progressStrip(o)],
     [
       `👤 <b>${esc(o.customer?.name ?? "—")}</b>`,
       o.customer?.phone ? `📞 ${telLink(o.customer.phone)}` : "",
