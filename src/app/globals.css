@@ -10,17 +10,33 @@
   --color-card-2: #271e18;
   --color-line: #372b22;
   --color-muted: #a9968a;
+  --color-fg: #ffffff; /* asosiy matn rangi — mavzuga qarab almashadi */
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: "Helvetica Neue", "Arial Black", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Crimson mavzusi — faqat brand-oilasi ranglari almashadi (yuzalar o'sha-o'sha
-   to'q qoladi). <html data-theme="crimson"> ThemeProvider tomonidan qo'yiladi.
-   html[...] specificity :root dan yuqori, shuning uchun tokenlarni ustun yozadi. */
+/* Crimson mavzusi — ochiq (oq) fonli, deep crimson accentli mavzu
+   (ilovadagi dizaynga mos). <html data-theme="crimson"> ThemeProvider tomonidan
+   qo'yiladi; html[...] specificity :root dan yuqori, tokenlarni ustun yozadi. */
 html[data-theme="crimson"] {
-  --color-brand: #d02437; /* jonli deep crimson — to'q fonda ham o'qiladi */
-  --color-brand-dark: #a31b2a; /* ilovadagi deep crimson — hover/gradient uchun */
+  /* Brand (accent) ranglari — deep crimson */
+  --color-brand: #d02437;
+  --color-brand-dark: #a31b2a;
   --color-coral: #e23b4a;
+  /* Yuzalar — to'q o'rniga ochiq/oq */
+  --color-ink: #f6f1ed; /* sahifa foni (iliq oq) */
+  --color-card: #ffffff; /* kartalar */
+  --color-card-2: #f4eee9; /* ikkilamchi yuza */
+  --color-line: #e7ddd5; /* chegaralar */
+  --color-muted: #6f6158; /* ikkilamchi matn */
+  --color-fg: #1a1510; /* asosiy matn (to'q) */
+  /* Gold accent oq fonda o'qilishi uchun to'q amber */
+  --color-gold: #9a6400;
+  /* Holat ranglari oq fonda o'qilsin (Tailwind palette o'zgaruvchilari) */
+  --color-green-300: #15803d;
+  --color-green-400: #16a34a;
+  --color-red-300: #b91c1c;
+  --color-red-400: #dc2626;
 }
 
 html,
@@ -75,6 +91,13 @@ body {
   background-image:
     radial-gradient(135% 120% at 50% -15%, rgba(255, 106, 26, 0.28), transparent 58%),
     radial-gradient(120% 120% at 50% 118%, rgba(255, 182, 61, 0.16), transparent 55%);
+}
+/* Crimson (ochiq) mavzuда placeholder ham ochiq bo'lsin */
+html[data-theme="crimson"] .placeholder-food {
+  background-color: #f3ece7;
+  background-image:
+    radial-gradient(135% 120% at 50% -15%, color-mix(in srgb, var(--color-brand) 16%, transparent), transparent 58%),
+    radial-gradient(120% 120% at 50% 118%, color-mix(in srgb, var(--color-gold) 14%, transparent), transparent 55%);
 }
 
 /* Yumshoq pastki qism soyasi (fade) */

@@ -41,7 +41,7 @@ export default function LandingClient({
   ];
 
   return (
-    <main className="flex min-h-dvh flex-col bg-ink text-white">
+    <main className="flex min-h-dvh flex-col bg-ink text-fg">
       {/* Yuqori lenta — asosiy afzalliklar + til almashtirish */}
       <div className="border-b border-brand/30 bg-brand/10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-2 text-center text-xs font-semibold text-gold sm:text-sm">
@@ -49,7 +49,7 @@ export default function LandingClient({
           <span className="hidden sm:inline text-line">•</span>
           <span>🕙 {shop.workHours}</span>
           <span className="hidden sm:inline text-line">•</span>
-          <a href={telHref} className="text-white hover:text-brand">📞 {shop.phone}</a>
+          <a href={telHref} className="text-fg hover:text-brand">📞 {shop.phone}</a>
           <div className="ml-auto flex items-center gap-2">
             <ThemeSwitcher />
             <LangSwitcher />
@@ -80,7 +80,7 @@ export default function LandingClient({
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3 md:justify-start">
               <Link
                 href="/app"
-                className="flex items-center justify-center gap-2 rounded-2xl bg-brand px-8 py-4 text-base font-bold shadow-lg shadow-brand/30 transition hover:bg-brand-dark active:scale-95"
+                className="flex items-center justify-center gap-2 rounded-2xl bg-brand px-8 py-4 text-base font-bold text-white shadow-lg shadow-brand/30 transition hover:bg-brand-dark active:scale-95"
               >
                 🍲 {t("Menyu va buyurtma")}
               </Link>
@@ -217,7 +217,7 @@ export default function LandingClient({
             </div>
             <Link
               href="/app"
-              className="w-full rounded-2xl bg-brand px-8 py-4 text-center text-base font-bold shadow-lg shadow-brand/30 transition hover:bg-brand-dark active:scale-95 sm:w-auto"
+              className="w-full rounded-2xl bg-brand px-8 py-4 text-center text-base font-bold text-white shadow-lg shadow-brand/30 transition hover:bg-brand-dark active:scale-95 sm:w-auto"
             >
               🍲 {t("Menyuni ochish")}
             </Link>

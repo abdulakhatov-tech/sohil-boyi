@@ -532,10 +532,10 @@ export default function MiniApp() {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/20 px-3 py-1 text-xs font-bold text-brand ring-1 ring-brand/40">
                   ⚡ {t("Issiq va tez yetkazib beramiz")}
                 </span>
-                <h1 className="mt-3 text-2xl font-black leading-tight text-white md:text-4xl">
+                <h1 className="mt-3 text-2xl font-black leading-tight text-fg md:text-4xl">
                   {t("Mazza qiladigan taomlar")}<br />{t("bir bosishda.")}
                 </h1>
-                <p className="mt-2 text-sm text-white/70 md:text-base">{shop.slogan || t("Eng sara masalliqlar, issiqqina yetib keladi.")}</p>
+                <p className="mt-2 text-sm text-fg/70 md:text-base">{shop.slogan || t("Eng sara masalliqlar, issiqqina yetib keladi.")}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {discountCount > 0 && (
                     <button
@@ -545,7 +545,7 @@ export default function MiniApp() {
                       🔥 {t("Chegirmalar")} · {t("{n} ta", { n: discountCount })}
                     </button>
                   )}
-                  <div className="flex items-center gap-3 text-xs font-semibold text-white/70">
+                  <div className="flex items-center gap-3 text-xs font-semibold text-fg/70">
                     <span className="inline-flex items-center gap-1">🚀 {shop.deliveryFee > 0 ? som(shop.deliveryFee) : t("Bepul")} {t("yetkazish")}</span>
                     <span className="inline-flex items-center gap-1">🕒 {shop.workHours}</span>
                   </div>
@@ -563,14 +563,14 @@ export default function MiniApp() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t("Taom qidirish...")}
-                  className="w-full rounded-2xl border border-line bg-card py-3 pl-11 pr-11 text-sm text-white placeholder:text-muted outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25"
+                  className="w-full rounded-2xl border border-line bg-card py-3 pl-11 pr-11 text-sm text-fg placeholder:text-muted outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
                     aria-label={t("Qidiruvni tozalash")}
-                    className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-card-2 text-xs text-muted transition hover:text-white"
+                    className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-card-2 text-xs text-muted transition hover:text-fg"
                   >
                     ✕
                   </button>
@@ -605,7 +605,7 @@ export default function MiniApp() {
                     key={i}
                     onClick={() => { haptic(); setPriceBucket(i); }}
                     className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                      priceBucket === i ? "border-gold bg-gold/15 text-gold" : "border-line bg-card text-white/70 hover:border-gold/40"
+                      priceBucket === i ? "border-gold bg-gold/15 text-gold" : "border-line bg-card text-fg/70 hover:border-gold/40"
                     }`}
                   >
                     {b.label}
@@ -726,7 +726,7 @@ export default function MiniApp() {
                       onChange={(e) => setItemNote(l.productId, l.sizeIndex, e.target.value)}
                       placeholder={t("Izoh (ixtiyoriy): piyozsiz, achchiqroq...")}
                       maxLength={200}
-                      className="mt-2.5 w-full rounded-lg border border-line bg-card-2 px-3 py-2 text-xs text-white placeholder:text-muted outline-none focus:border-brand"
+                      className="mt-2.5 w-full rounded-lg border border-line bg-card-2 px-3 py-2 text-xs text-fg placeholder:text-muted outline-none focus:border-brand"
                     />
                   </div>
                 ))}
@@ -836,7 +836,7 @@ export default function MiniApp() {
               ] as const).map(([v, icon, label]) => (
                 <button key={v} type="button" onClick={() => { haptic(); setPayment(v); }}
                   className={`rounded-xl border py-3 text-sm font-semibold transition ${
-                    payment === v ? "border-brand bg-brand/15 text-white" : "border-line bg-card text-muted"
+                    payment === v ? "border-brand bg-brand/15 text-fg" : "border-line bg-card text-muted"
                   }`}>
                   <div className="text-xl">{icon}</div>{t(label)}
                 </button>
@@ -932,7 +932,7 @@ export default function MiniApp() {
                     <div className="mt-3 flex gap-2">
                       <a
                         href={`tel:${(shop.phone || "").replace(/[^\d+]/g, "")}`}
-                        className="flex-1 rounded-xl border border-line bg-card-2 py-2.5 text-center text-sm font-semibold text-white transition active:scale-[0.99]"
+                        className="flex-1 rounded-xl border border-line bg-card-2 py-2.5 text-center text-sm font-semibold text-fg transition active:scale-[0.99]"
                       >
                         📞 {t("Qo'ng'iroq")}
                       </a>
@@ -975,7 +975,7 @@ export default function MiniApp() {
 
 // ================= Komponentlar =================
 const inputCls =
-  "w-full rounded-xl border border-line bg-card px-4 py-3 text-[15px] text-white placeholder:text-muted outline-none focus:border-brand";
+  "w-full rounded-xl border border-line bg-card px-4 py-3 text-[15px] text-fg placeholder:text-muted outline-none focus:border-brand";
 
 // Menyu yuklanayotganda — bo'sh ekran o'rniga haqiqiy layoutга o'xshash skeleton
 function Skel({ className = "" }: { className?: string }) {
@@ -1075,7 +1075,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition ${
         active
           ? "border-brand bg-brand text-white shadow-md shadow-brand/30"
-          : "border-line bg-card text-white/70 hover:border-brand/40 hover:text-white"
+          : "border-line bg-card text-fg/70 hover:border-brand/40 hover:text-fg"
       }`}
     >
       {children}
@@ -1112,7 +1112,7 @@ function ProductCard({ product, emoji, inCart, onOpen, onQuickAdd }: {
         <Thumb src={product.image} emoji={emoji} className="aspect-square w-full transition-transform duration-300 group-hover:scale-[1.06]" />
         <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />
         {inCart > 0 && (
-          <span className="absolute left-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-2 text-xs font-bold shadow-md shadow-brand/40">{inCart}</span>
+          <span className="absolute left-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-2 text-xs font-bold text-white shadow-md shadow-brand/40">{inCart}</span>
         )}
         {discount > 0 && (
           <span className="absolute right-2 top-2 rounded-full bg-coral px-2 py-0.5 text-[11px] font-extrabold text-ink shadow-md shadow-coral/40">🔥 −{discount}%</span>
@@ -1132,7 +1132,7 @@ function ProductCard({ product, emoji, inCart, onOpen, onQuickAdd }: {
           )}
           <button
             onClick={handleAdd}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-md transition active:scale-90 ${added ? "bg-green-500 shadow-green-500/40" : "bg-brand shadow-brand/30 hover:bg-brand-dark"}`}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-md transition active:scale-90 ${added ? "bg-green-500 shadow-green-500/40" : "bg-brand shadow-brand/30 hover:bg-brand-dark"}`}
             aria-label={t("Savatga qo'shish")}
           >
             {added ? (
@@ -1186,7 +1186,7 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
           {discount > 0 && (
             <span className="absolute left-3 top-3 rounded-full bg-red-500 px-2.5 py-1 text-xs font-extrabold shadow-md shadow-red-500/40">−{discount}%</span>
           )}
-          <button onClick={onClose} className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-lg" aria-label={t("Yopish")}>✕</button>
+          <button onClick={onClose} className="absolute right-3 top-3 h-9 w-9 rounded-full bg-black/60 text-white text-lg" aria-label={t("Yopish")}>✕</button>
         </div>
         <div className="p-5 md:flex md:flex-col md:justify-center md:p-8">
           <h2 className="text-2xl font-extrabold md:text-3xl">{product.name}</h2>
@@ -1211,7 +1211,7 @@ function ProductSheet({ product, emoji, onClose, onAdd, haptic, tg }: {
           </div>
 
           {!tg && (
-            <button onClick={() => onAdd(sizeIndex, qty)} className="mt-6 w-full rounded-2xl bg-brand py-4 font-bold active:bg-brand-dark">
+            <button onClick={() => onAdd(sizeIndex, qty)} className="mt-6 w-full rounded-2xl bg-brand py-4 font-bold text-white active:bg-brand-dark">
               {t("Savatga qo'shish")} · {som(price)}
             </button>
           )}
@@ -1242,7 +1242,7 @@ function Segmented({ value, onChange, options }: {
       {options.map((o) => (
         <button key={o.value} type="button" onClick={() => onChange(o.value)}
           className={`rounded-xl border px-2 py-3 text-sm font-semibold transition ${
-            value === o.value ? "border-brand bg-brand/15 text-white" : "border-line bg-card-2 text-muted"
+            value === o.value ? "border-brand bg-brand/15 text-fg" : "border-line bg-card-2 text-muted"
           }`}>
           {o.label}
           {o.hint && <div className="mt-0.5 text-xs font-normal opacity-80">{o.hint}</div>}
@@ -1325,7 +1325,7 @@ function OrderTimeline({ order }: { order: MyOrder }) {
             >
               {s.state === "done" ? "✓" : s.state === "current" ? s.emoji : ""}
             </div>
-            <span className={`mt-1 text-center text-[10px] leading-tight ${s.state === "current" ? "font-bold text-brand" : s.state === "done" ? "text-white/70" : "text-muted"}`}>
+            <span className={`mt-1 text-center text-[10px] leading-tight ${s.state === "current" ? "font-bold text-brand" : s.state === "done" ? "text-fg/70" : "text-muted"}`}>
               {t(s.label)}
             </span>
           </div>
@@ -1340,7 +1340,7 @@ function Centered({ emoji, text, action }: { emoji: string; text: string; action
     <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
       <div className="mb-3 text-5xl">{emoji}</div>
       <p className="text-muted">{text}</p>
-      {action && <button onClick={action.onClick} className="mt-5 rounded-full bg-brand px-6 py-3 font-semibold">{action.label}</button>}
+      {action && <button onClick={action.onClick} className="mt-5 rounded-full bg-brand px-6 py-3 font-semibold text-white">{action.label}</button>}
     </div>
   );
 }
@@ -1348,7 +1348,7 @@ function Centered({ emoji, text, action }: { emoji: string; text: string; action
 function FallbackButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-ink via-ink to-transparent p-4 pt-8">
-      <button onClick={onClick} disabled={disabled} className="animate-pop mx-auto block w-full max-w-md rounded-2xl bg-brand py-4 font-bold shadow-lg shadow-brand/30 active:bg-brand-dark disabled:opacity-60">
+      <button onClick={onClick} disabled={disabled} className="animate-pop mx-auto block w-full max-w-md rounded-2xl bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 active:bg-brand-dark disabled:opacity-60">
         {label}
       </button>
     </div>
