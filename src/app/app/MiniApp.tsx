@@ -540,7 +540,7 @@ export default function MiniApp() {
                   {discountCount > 0 && (
                     <button
                       onClick={() => { haptic(); setOnlyDiscount(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                      className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/40 transition hover:-translate-y-0.5 hover:bg-brand-dark"
+                      className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2 text-[13px] font-bold text-white shadow-lg shadow-brand/40 transition hover:-translate-y-0.5 hover:bg-brand-dark md:px-5 md:py-2.5 md:text-sm"
                     >
                       🔥 {t("Chegirmalar")} · {t("{n} ta", { n: discountCount })}
                     </button>
@@ -1072,7 +1072,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition ${
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition md:px-4 md:py-2 md:text-sm ${
         active
           ? "border-brand bg-brand text-white shadow-md shadow-brand/30"
           : "border-line bg-card text-fg/70 hover:border-brand/40 hover:text-fg"
@@ -1105,12 +1105,12 @@ function ProductCard({ product, emoji, inCart, onOpen, onQuickAdd }: {
   };
   return (
     <div
-      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl hover:shadow-black/40"
+      className="card-elev group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-card transition duration-200 hover:-translate-y-1 hover:border-brand/40"
       onClick={onOpen}
     >
       <div className="relative overflow-hidden">
         <Thumb src={product.image} emoji={emoji} className="aspect-square w-full transition-transform duration-300 group-hover:scale-[1.06]" />
-        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />
+        <span className="card-img-scrim pointer-events-none absolute inset-0" />
         {inCart > 0 && (
           <span className="absolute left-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-2 text-xs font-bold text-white shadow-md shadow-brand/40">{inCart}</span>
         )}
@@ -1348,7 +1348,7 @@ function Centered({ emoji, text, action }: { emoji: string; text: string; action
 function FallbackButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-ink via-ink to-transparent p-4 pt-8">
-      <button onClick={onClick} disabled={disabled} className="animate-pop mx-auto block w-full max-w-md rounded-2xl bg-brand py-4 font-bold text-white shadow-lg shadow-brand/30 active:bg-brand-dark disabled:opacity-60">
+      <button onClick={onClick} disabled={disabled} className="animate-pop mx-auto block w-full max-w-md rounded-2xl bg-brand py-3 text-[15px] font-bold text-white shadow-lg shadow-brand/30 active:bg-brand-dark disabled:opacity-60 md:py-4 md:text-base">
         {label}
       </button>
     </div>

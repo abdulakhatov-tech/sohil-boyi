@@ -101,7 +101,7 @@ export default function LandingClient({
           <div className="relative mx-auto w-full max-w-sm">
             <div className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 rounded-full bg-brand/15 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-8 -left-6 h-40 w-40 rounded-full bg-gold/10 blur-3xl" />
-            <div className="relative overflow-hidden rounded-3xl border border-line bg-card p-8 text-center shadow-xl shadow-black/40">
+            <div className="card-elev relative overflow-hidden rounded-3xl border border-line bg-card p-8 text-center">
               <div className="placeholder-food pointer-events-none absolute inset-x-0 top-0 h-28 opacity-70" />
               <Image src="/logo-sm.png" width={128} height={128} alt={shop.shopName} priority className="relative mx-auto h-28 w-28 rounded-2xl ring-4 ring-brand/30 md:h-32 md:w-32" />
               <div className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-brand/15 px-4 py-1.5 text-sm font-bold text-brand">
@@ -145,7 +145,7 @@ export default function LandingClient({
               <Link
                 key={p.id}
                 href="/app"
-                className="group flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl hover:shadow-black/40 sm:w-48"
+                className="card-elev group flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-line bg-card transition duration-200 hover:-translate-y-1 hover:border-brand/40 sm:w-48"
               >
                 <div className="relative aspect-square overflow-hidden">
                   {p.image ? (
@@ -155,7 +155,7 @@ export default function LandingClient({
                       <span className="select-none text-5xl drop-shadow-[0_8px_16px_rgba(0,0,0,0.55)]">{p.emoji}</span>
                     </div>
                   )}
-                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-80" />
+                  <span className="card-img-scrim pointer-events-none absolute inset-0" />
                   {p.discountPercent > 0 && (
                     <span className="absolute right-2 top-2 rounded-full bg-coral px-2 py-0.5 text-[11px] font-extrabold text-ink shadow-md shadow-coral/40">−{p.discountPercent}%</span>
                   )}
