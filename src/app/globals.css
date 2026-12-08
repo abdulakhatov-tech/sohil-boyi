@@ -18,8 +18,9 @@
 
 /* Crimson mavzusi — ochiq (oq) fonli, deep crimson accentli mavzu
    (ilovadagi dizaynga mos). <html data-theme="crimson"> ThemeProvider tomonidan
-   qo'yiladi; html[...] specificity :root dan yuqori, tokenlarni ustun yozadi. */
-html[data-theme="crimson"] {
+   qo'yiladi. MUHIM: tokenlar faqat `.themed` (mijoz sayti: landing + /app) ichida
+   almashadi — admin paneli har doim klassik (to'q) qoladi. */
+html[data-theme="crimson"] .themed {
   /* Brand (accent) ranglari — deep crimson */
   --color-brand: #d02437;
   --color-brand-dark: #a31b2a;
@@ -96,7 +97,7 @@ body {
     radial-gradient(120% 120% at 50% 118%, rgba(255, 182, 61, 0.16), transparent 55%);
 }
 /* Crimson (ochiq) mavzuда placeholder ham ochiq bo'lsin */
-html[data-theme="crimson"] .placeholder-food {
+html[data-theme="crimson"] .themed .placeholder-food {
   background-color: #f3ece7;
   background-image:
     radial-gradient(135% 120% at 50% -15%, color-mix(in srgb, var(--color-brand) 16%, transparent), transparent 58%),

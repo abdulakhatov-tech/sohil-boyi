@@ -4,7 +4,7 @@ export default function MiniAppLayout({ children }: { children: React.ReactNode 
   return (
     <>
       <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
-      <div className="min-h-dvh bg-ink text-fg">{children}</div>
+      <div className="themed min-h-dvh bg-ink text-fg">{children}</div>
     </>
   );
 }
