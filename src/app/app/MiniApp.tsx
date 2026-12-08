@@ -1026,12 +1026,12 @@ function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?
   const t = useT();
   return (
     <header className="glow-brand-header relative px-4 pb-4 pt-5 md:px-6 md:pt-8">
-      <div className="relative flex items-center gap-3">
-        <Image src="/logo-sm.png" width={80} height={80} alt={shop.name} priority className="h-14 w-14 rounded-full ring-2 ring-brand/60 md:h-20 md:w-20" />
+      <div className="relative flex items-center gap-2 md:gap-3">
+        <Image src="/logo-sm.png" width={80} height={80} alt={shop.name} priority className="h-11 w-11 shrink-0 rounded-full ring-2 ring-brand/60 md:h-20 md:w-20" />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-extrabold leading-tight md:text-2xl">{shop.name}</h1>
-          <p className="text-xs font-semibold tracking-wide text-gold">{shop.slogan}</p>
-          <p className="mt-0.5 text-xs text-muted">
+          <h1 className="truncate text-base font-extrabold leading-tight md:text-2xl">{shop.name}</h1>
+          <p className="hidden truncate text-xs font-semibold tracking-wide text-gold sm:block">{shop.slogan}</p>
+          <p className="mt-0.5 hidden truncate text-xs text-muted sm:block">
             <span className={shop.isOpen ? "text-green-400" : "text-red-400"}>●</span>{" "}
             {shop.isOpen ? t("Ochiq") : t("Yopiq")} · {shop.workHours}
           </p>
@@ -1039,12 +1039,12 @@ function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?
         <ThemeSwitcher />
         <LangSwitcher />
         {showHome && (
-          <Link href="/" className="rounded-full border border-line bg-card/70 p-3 text-lg backdrop-blur transition hover:border-brand/40" aria-label={t("Bosh sahifa")} title={t("Bosh sahifa")}>🏠</Link>
+          <Link href="/" className="rounded-full border border-line bg-card/70 p-2 text-base backdrop-blur transition hover:border-brand/40 md:p-3 md:text-lg" aria-label={t("Bosh sahifa")} title={t("Bosh sahifa")}>🏠</Link>
         )}
         {onOrders && (
-          <button onClick={onOrders} className="relative rounded-full border border-line bg-card/70 p-3 text-lg backdrop-blur transition hover:border-brand/40" aria-label={t("Buyurtmalarim")}>
+          <button onClick={onOrders} className="relative rounded-full border border-line bg-card/70 p-2 text-base backdrop-blur transition hover:border-brand/40 md:p-3 md:text-lg" aria-label={t("Buyurtmalarim")}>
             📦
-            {hasOrders && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-ink" />}
+            {hasOrders && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-ink" />}
           </button>
         )}
       </div>

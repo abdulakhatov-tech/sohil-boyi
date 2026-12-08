@@ -2,7 +2,7 @@
 
 import { useTheme, type Theme } from "./ThemeProvider";
 
-// Swatch ranglari ataylab literal (mavzuga bog'liq emas) — tanlovni ko'rsatadi.
+// Swatch ranglari ataylab literal (mavzuga bog'liq emas).
 const SWATCH: Record<Theme, string> = {
   classic: "#ff6a1a",
   crimson: "#d02437",
@@ -12,33 +12,26 @@ const LABEL: Record<Theme, string> = {
   crimson: "Qizil (crimson)",
 };
 
-/** Mavzu rangini (klassik / crimson) almashtiruvchi ixcham tugmalar guruhi. */
+/** Mavzu rangini almashtiruvchi ixcham tugma (klassik ↔ crimson).
+ *  Ikki rangli nuqta joriy mavzuni ko'rsatadi; bosilса ikkinchisiga o'tadi. */
 export default function ThemeSwitcher({ className = "" }: { className?: string }) {
-  const { theme, setTheme } = useTheme();
+  const { theme, toggle } = useTheme();
+  const next: Theme = theme === "classic" ? "crimson" : "classic";
   return (
-    <div
-      role="group"
-      aria-label="Mavzu rangi"
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-card/70 p-0.5 backdrop-blur ${className}`}
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={`Mavzu: ${LABEL[theme]} → ${LABEL[next]}`}
+      title={`Mavzu: ${LABEL[theme]} → ${LABEL[next]}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border border-line bg-card/70 p-2 backdrop-blur transition hover:border-brand/40 ${className}`}
     >
-      {(["classic", "crimson"] as const).map((t) => (
-        <button
-          key={t}
-          type="button"
-          onClick={() => setTheme(t)}
-          aria-pressed={theme === t}
-          title={LABEL[t]}
-          aria-label={LABEL[t]}
-          className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
-            theme === t ? "ring-2 ring-white/80" : "opacity-70 hover:opacity-100"
-          }`}
-        >
-          <span
-            className="h-4 w-4 rounded-full ring-1 ring-black/20"
-            style={{ backgroundColor: SWATCH[t] }}
-          />
-        </button>
-      ))}
-    </div>
+      {/* Joriy mavzu rangi — bosilganda o'zgaradi (vizual javob). */}
+      <span
+        className="block h-4 w-4 rounded-full ring-1 ring-black/20 transition-colors"
+        style={{
+          background: `conic-gradient(${SWATCH[theme]} 0 75%, ${SWATCH[next]} 75% 100%)`,
+        }}
+      />
+    </button>
   );
 }
