@@ -21,26 +21,38 @@
    qo'yiladi. MUHIM: tokenlar faqat `.themed` (mijoz sayti: landing + /app) ichida
    almashadi — admin paneli har doim klassik (to'q) qoladi. */
 html[data-theme="crimson"] .themed {
-  /* Brand (accent) ranglari — chuqur, "premium" crimson (pushti emas) */
-  --color-brand: #b3122b;
-  --color-brand-dark: #8d0f22;
-  --color-coral: #cf2a40;
-  /* Yuzalar — to'q o'rniga ochiq/oq; karta va fon orasida biroz kontrast */
-  --color-ink: #f8f3ee; /* sahifa foni (iliq krem) */
+  /* Brand (accent) ranglari — deep crimson (ilovadagi dizayndagidek) */
+  --color-brand: #d02437;
+  --color-brand-dark: #a31b2a;
+  --color-coral: #e23b4a;
+  /* Yuzalar — iliq pushti (blush) fon; oq kartalar ustida ko'zga tashlanadi */
+  --color-ink: #fdeef1; /* sahifa foni — yumshoq, iliq pushti */
   --color-card: #ffffff; /* kartalar — oq, soya bilan ajralib turadi */
-  --color-card-2: #f3ebe4; /* ikkilamchi yuza */
-  --color-line: #ece2da; /* chegaralar — yumshoqroq */
+  --color-card-2: #fbe3e7; /* ikkilamchi yuza — ochroq pushti */
+  --color-line: #f3d7dc; /* chegaralar — yumshoq pushti */
   --color-muted: #6f6158; /* ikkilamchi matn */
   --color-fg: #1a1510; /* asosiy matn (to'q) */
   /* Gold accent oq fonda o'qilishi uchun to'q amber */
   --color-gold: #9a6400;
   /* Narxlar — ilovadagi dizayndagidek deep crimson */
-  --color-price: #b3122b;
+  --color-price: #d02437;
   /* Holat ranglari oq fonda o'qilsin (Tailwind palette o'zgaruvchilari) */
   --color-green-300: #15803d;
   --color-green-400: #16a34a;
   --color-red-300: #b91c1c;
   --color-red-400: #dc2626;
+}
+
+/* Crimson mavzuда sahifa tepasida yumshoq brand "wash" — fon tekis emas,
+   darhol ko'zga tashlanadigan, iliq pushtidan oqargan kartalarga o'tuvchi. */
+html[data-theme="crimson"] .themed {
+  background-image: radial-gradient(
+    120% 42% at 50% -6%,
+    color-mix(in srgb, var(--color-brand) 22%, transparent),
+    color-mix(in srgb, var(--color-brand) 6%, transparent) 38%,
+    transparent 64%
+  );
+  background-repeat: no-repeat;
 }
 
 /* Karta "balandligi" (soya) — mavzuga bog'liq. Klassik (to'q) mavzuда to'q soya,
@@ -50,8 +62,8 @@ html[data-theme="crimson"] .themed {
   --shadow-card-hover: 0 14px 30px -10px rgba(0, 0, 0, 0.5);
 }
 html[data-theme="crimson"] .themed {
-  --shadow-card: 0 2px 10px -3px rgba(141, 15, 34, 0.12);
-  --shadow-card-hover: 0 18px 38px -14px rgba(141, 15, 34, 0.26);
+  --shadow-card: 0 2px 12px -3px rgba(176, 20, 45, 0.14);
+  --shadow-card-hover: 0 18px 40px -14px rgba(176, 20, 45, 0.28);
 }
 .card-elev { box-shadow: var(--shadow-card); }
 .card-elev:hover { box-shadow: var(--shadow-card-hover); }
@@ -120,7 +132,7 @@ body {
 }
 /* Crimson (ochiq) mavzuда placeholder ham ochiq bo'lsin */
 html[data-theme="crimson"] .themed .placeholder-food {
-  background-color: #f3ece7;
+  background-color: #fbe6ea;
   background-image:
     radial-gradient(135% 120% at 50% -15%, color-mix(in srgb, var(--color-brand) 16%, transparent), transparent 58%),
     radial-gradient(120% 120% at 50% 118%, color-mix(in srgb, var(--color-gold) 14%, transparent), transparent 55%);
