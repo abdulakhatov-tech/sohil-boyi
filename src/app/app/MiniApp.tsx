@@ -476,11 +476,11 @@ export default function MiniApp() {
     window.scrollTo({ top: 0 });
   }, [view, loadMyOrders]);
 
-  // "Buyurtmalarim" ochiq turganda holatni avtomatik yangilab turamiz (har 15 s), faqat sahifa ko'rinib turganда.
+  // "Buyurtmalarim" ochiq turganda holatni avtomatik yangilab turamiz (har 20 s), faqat sahifa ko'rinib turganда.
   useEffect(() => {
     if (view !== "orders") return;
     const tick = () => { if (document.visibilityState === "visible") loadMyOrders(); };
-    const id = setInterval(tick, 15000);
+    const id = setInterval(tick, 20000);
     document.addEventListener("visibilitychange", tick);
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); };
   }, [view, loadMyOrders]);
