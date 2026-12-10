@@ -52,7 +52,9 @@ export default function PromoCodes() {
   };
 
   const toggleSite = async (p: Promo) => {
-    try { await api(`/api/admin/promo/${p._id}`, { method: "PATCH", json: { showOnSite: !p.showOnSite } }); load(); }
+    // Eski kodlarda maydon bo'lmasligi mumkin: yo'q/true = ko'rinadi, shuning uchun
+    // "ko'rinadi" holatini false !== p.showOnSite orqali aniqlaymiz.
+    try { await api(`/api/admin/promo/${p._id}`, { method: "PATCH", json: { showOnSite: p.showOnSite === false } }); load(); }
     catch (e) { setError((e as Error).message); }
   };
 
@@ -142,8 +144,8 @@ export default function PromoCodes() {
                   <span>💰 Tushum: <b className="text-fg">{som(p.revenue)}</b></span>
                   {p.minOrder > 0 && <span>min: {som(p.minOrder)}</span>}
                   {p.expiresAt && <span>⏳ {new Date(p.expiresAt).toLocaleDateString("ru-RU")}</span>}
-                  <button onClick={() => toggleSite(p)} className={p.showOnSite ? "text-brand hover:underline" : "hover:underline"}>
-                    {p.showOnSite ? "🌐 Saytda ko'rinadi" : "🌐 Saytda yashirin"}
+                  <button onClick={() => toggleSite(p)} className={p.showOnSite !== false ? "text-brand hover:underline" : "hover:underline"}>
+                    {p.showOnSite !== false ? "🌐 Saytda ko'rinadi" : "🌐 Saytda yashirin"}
                   </button>
                   <button onClick={() => remove(p)} className="ml-auto text-red-300 hover:underline">O&apos;chirish</button>
                 </div>

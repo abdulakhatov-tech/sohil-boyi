@@ -40,7 +40,7 @@ async function loadPromos(): Promise<PromoBanner[]> {
     const now = new Date();
     const promos = await PromoCode.find({
       active: true,
-      showOnSite: true,
+      showOnSite: { $ne: false }, // maydon yo'q (eski kodlar) yoki true — faqat aniq false yashiradi
       $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
     })
       .sort({ createdAt: -1 })
