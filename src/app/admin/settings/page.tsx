@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { api } from "@/components/admin/api";
 import { Button, Card, ErrorText, inputCls, Label, Toggle } from "@/components/admin/ui";
 import OrderCleanup from "@/components/admin/OrderCleanup";
+import { isOpenNow } from "@/lib/hours";
 
 const MapPicker = dynamic(() => import("@/app/app/MapPicker"), {
   ssr: false,
@@ -16,6 +17,7 @@ interface Settings {
   deliveryFee: number; minOrder: number; isOpen: boolean; instagram: string; adminChatId: number | null;
   lat: number | null; lng: number | null; deliveryRadiusKm: number;
   etaMin: number; etaMax: number;
+  autoHours: boolean; openTime: string; closeTime: string;
 }
 
 export default function SettingsPage() {
@@ -24,7 +26,11 @@ export default function SettingsPage() {
   const [error, setError] = useState("");
   const [setupMsg, setSetupMsg] = useState("");
 
-  useEffect(() => { api<{ settings: Settings }>("/api/admin/settings").then((d) => setS(d.settings)).catch((e) => setError(e.message)); }, []);
+  useEffect(() => {
+    api<{ settings: Settings }>("/api/admin/settings")
+      .then((d) => setS({ ...d.settings, autoHours: d.settings.autoHours ?? false, openTime: d.settings.openTime || "10:00", closeTime: d.settings.closeTime || "23:00" }))
+      .catch((e) => setError(e.message));
+  }, []);
   if (!s) return <p className="text-muted">{error || "Yuklanmoqda..."}</p>;
 
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS({ ...s, [k]: v });
@@ -40,6 +46,7 @@ export default function SettingsPage() {
           instagram: s.instagram ?? "", adminChatId: s.adminChatId ? Number(s.adminChatId) : null,
           lat: s.lat ?? null, lng: s.lng ?? null, deliveryRadiusKm: Number(s.deliveryRadiusKm) || 0,
           etaMin: Number(s.etaMin) || 0, etaMax: Number(s.etaMax) || 0,
+          autoHours: s.autoHours, openTime: s.openTime, closeTime: s.closeTime,
         },
       });
       setS(settings);
@@ -63,12 +70,50 @@ export default function SettingsPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">Sozlamalar</h1>
 
-      <Card className="flex items-center justify-between">
-        <div>
-          <div className="font-bold">{s.isOpen ? "🟢 Buyurtma qabul qilinmoqda" : "🔴 Do'kon yopiq"}</div>
-          <div className="text-sm text-muted">Yopiq bo&apos;lsa, mijozlar menyuni ko&apos;radi, lekin buyurtma bera olmaydi</div>
+      <Card className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-bold">🕒 Avtomatik ish vaqti</div>
+            <div className="text-sm text-muted">Yoqilsa, do&apos;kon belgilangan vaqtda o&apos;zi ochilib-yopiladi — har kuni qo&apos;lda bosish shart emas.</div>
+          </div>
+          <Toggle
+            checked={s.autoHours}
+            onChange={(v) => {
+              set("autoHours", v);
+              save({ autoHours: v, openTime: s.openTime, closeTime: s.closeTime, workHours: v ? `${s.openTime} – ${s.closeTime}` : s.workHours });
+            }}
+          />
         </div>
-        <Toggle checked={s.isOpen} onChange={(v) => { set("isOpen", v); save({ isOpen: v }); }} />
+
+        {s.autoHours ? (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Label text="Ochilish vaqti">
+                <input type="time" value={s.openTime} onChange={(e) => set("openTime", e.target.value)}
+                  onBlur={() => s.openTime && s.closeTime && save({ openTime: s.openTime, closeTime: s.closeTime, workHours: `${s.openTime} – ${s.closeTime}` })}
+                  className={inputCls} />
+              </Label>
+              <Label text="Yopilish vaqti">
+                <input type="time" value={s.closeTime} onChange={(e) => set("closeTime", e.target.value)}
+                  onBlur={() => s.openTime && s.closeTime && save({ openTime: s.openTime, closeTime: s.closeTime, workHours: `${s.openTime} – ${s.closeTime}` })}
+                  className={inputCls} />
+              </Label>
+            </div>
+            <p className={`text-sm font-semibold ${isOpenNow(s) ? "text-green-300" : "text-red-300"}`}>
+              {isOpenNow(s) ? "🟢 Hozir ochiq (avtomatik)" : "🔴 Hozir yopiq (avtomatik)"}
+            </p>
+            {msg && <p className="text-sm text-green-300">{msg}</p>}
+            <p className="text-xs text-muted">Yarim tundan oshadigan vaqt ham ishlaydi (masalan 18:00 – 02:00).</p>
+          </>
+        ) : (
+          <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+            <div>
+              <div className="font-bold">{s.isOpen ? "🟢 Buyurtma qabul qilinmoqda" : "🔴 Do'kon yopiq"}</div>
+              <div className="text-sm text-muted">Qo&apos;lda boshqaruv. Yopiq bo&apos;lsa, mijozlar menyuni ko&apos;radi, lekin buyurtma bera olmaydi.</div>
+            </div>
+            <Toggle checked={s.isOpen} onChange={(v) => { set("isOpen", v); save({ isOpen: v }); }} />
+          </div>
+        )}
       </Card>
 
       <Card className="space-y-4">
@@ -77,7 +122,11 @@ export default function SettingsPage() {
           <Label text="Nomi"><input value={s.shopName} onChange={(e) => set("shopName", e.target.value)} className={inputCls} /></Label>
           <Label text="Shior"><input value={s.slogan} onChange={(e) => set("slogan", e.target.value)} className={inputCls} /></Label>
           <Label text="Telefon"><input value={s.phone} onChange={(e) => set("phone", e.target.value)} className={inputCls} /></Label>
-          <Label text="Ish vaqti"><input value={s.workHours} onChange={(e) => set("workHours", e.target.value)} className={inputCls} /></Label>
+          <Label text="Ish vaqti (ko'rinadigan matn)">
+            <input value={s.workHours} onChange={(e) => set("workHours", e.target.value)} disabled={s.autoHours}
+              className={`${inputCls} ${s.autoHours ? "opacity-60" : ""}`} placeholder="10:00 – 23:00"
+              title={s.autoHours ? "Avtomatik ish vaqti yoqilgan — bu matn ochilish/yopilish vaqtidan olinadi" : undefined} />
+          </Label>
           <Label text="Manzil"><input value={s.address} onChange={(e) => set("address", e.target.value)} className={inputCls} /></Label>
           <Label text="Instagram (havola yoki @foydalanuvchi)">
             <input value={s.instagram ?? ""} onChange={(e) => set("instagram", e.target.value)} className={inputCls} placeholder="https://instagram.com/... yoki @nomi" />

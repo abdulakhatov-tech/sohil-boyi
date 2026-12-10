@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Category, getSettings, Product } from "@/lib/models";
 import { productImage } from "@/lib/img";
+import { hoursText, isOpenNow } from "@/lib/hours";
 
 // Menyu hamma mijoz uchun bir xil va kam o'zgaradi — javobni 30 soniyaga keshlaymiz.
 // Shu bilan har ochilishda bazaga urmaymiz: menyu CDN'dan tarqatiladi va minglab mijozni
@@ -21,10 +22,10 @@ export async function GET() {
       slogan: settings.slogan,
       phone: settings.phone,
       address: settings.address,
-      workHours: settings.workHours,
+      workHours: hoursText(settings),
       deliveryFee: settings.deliveryFee,
       minOrder: settings.minOrder,
-      isOpen: settings.isOpen,
+      isOpen: isOpenNow(settings),
       lat: settings.lat ?? null,
       lng: settings.lng ?? null,
       deliveryRadiusKm: settings.deliveryRadiusKm ?? 0,

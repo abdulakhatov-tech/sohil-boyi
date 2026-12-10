@@ -8,6 +8,7 @@ import {
 } from "./models";
 import { discountedPrice, formatTime, nextStatuses, orderSteps, PAYMENT_LABEL, som, STATUS_LABEL } from "./format";
 import { inDeliveryZone } from "./geo";
+import { hoursText, isOpenNow } from "./hours";
 import type { TgUser } from "./telegram-auth";
 
 let _api: Api | null = null;
@@ -76,7 +77,7 @@ async function checkWebLimits(phone: string, ipHash?: string) {
 export async function createOrder(user: TgUser | null, input: OrderInput, meta: { ip?: string } = {}) {
   await connectDB();
   const settings = await getSettings();
-  if (!settings.isOpen) throw new OrderError("Hozir buyurtma qabul qilinmayapti. Ish vaqti: " + settings.workHours);
+  if (!isOpenNow(settings)) throw new OrderError("Hozir buyurtma qabul qilinmayapti. Ish vaqti: " + hoursText(settings));
   if (input.type === "delivery") {
     if (!input.location) {
       throw new OrderError("Yetkazish nuqtasini xaritada belgilang");

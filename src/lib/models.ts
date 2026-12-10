@@ -142,6 +142,10 @@ const settingsSchema = new Schema({
   deliveryFee: { type: Number, default: 0 },
   minOrder: { type: Number, default: 0 },
   isOpen: { type: Boolean, default: true },
+  // Avtomatik ish vaqti: yoqilsa, do'kon openTime–closeTime oralig'ida o'zi ochiladi/yopiladi
+  autoHours: { type: Boolean, default: false },
+  openTime: { type: String, default: "10:00" }, // "HH:MM"
+  closeTime: { type: String, default: "23:00" }, // "HH:MM"
   // Yetkazib berish zonasi: do'kon (markaz) koordinatasi va radius (km).
   // radius 0 yoki markaz bo'sh bo'lsa — zona tekshiruvi o'chiq.
   lat: { type: Number, default: null },

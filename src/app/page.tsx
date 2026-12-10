@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/db";
 import { Category, getSettings, Product } from "@/lib/models";
 import { productImage } from "@/lib/img";
+import { hoursText, isOpenNow } from "@/lib/hours";
 import LandingClient, { CatItem, PopularItem } from "./LandingClient";
 
 // Sahifa 60 soniyada bir qayta quriladi (ISR) — tez ochiladi, lekin do'kon holati/menyu
@@ -70,8 +71,8 @@ async function loadShop() {
       slogan: s.slogan ?? DEFAULTS.slogan,
       phone: s.phone ?? DEFAULTS.phone,
       address: s.address ?? DEFAULTS.address,
-      workHours: s.workHours ?? DEFAULTS.workHours,
-      isOpen: s.isOpen ?? DEFAULTS.isOpen,
+      workHours: hoursText(s) || DEFAULTS.workHours,
+      isOpen: isOpenNow(s),
       instagram: s.instagram ?? DEFAULTS.instagram,
       botUsername: s.botUsername ?? "",
     };
