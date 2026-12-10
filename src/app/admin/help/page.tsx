@@ -74,6 +74,7 @@ const SECTIONS: Section[] = [
       "Chegirma: taomga foiz (%) qo'ysangiz, chegirmali narx saytda va menyuda hamma joyda avtomatik ko'rinadi.",
       "Vaqtincha yashirish: taom yoki kategoriyani «faolsizlantirish» — o'chirmasdan menyudan olib turasiz.",
       "O'chirish: «O'chirish» tugmasi — tasdiqlash so'raladi (tasodifan o'chib ketmasligi uchun).",
+      "Rasmlar o'zi tartibga solinadi: taom rasmini almashtirsangiz yoki taomni butunlay o'chirsangiz, eski rasm xotiradan (Cloudinary) avtomatik o'chadi — qo'lda tozalash shart emas.",
       "Menyu bo'sh bo'lsa, «Namuna menyuni yuklash» bilan tez boshlab olishingiz mumkin.",
     ],
   },
@@ -120,6 +121,7 @@ const SECTIONS: Section[] = [
       "🟢/🔴 Do'konni ochish/yopish: yopiq bo'lsa mijozlar menyuni ko'radi, lekin buyurtma bera olmaydi.",
       "Buyurtmalar guruhi ID: guruhda «/id» yozib olingan raqamni kiriting — yangi buyurtmalar o'sha guruhga tushadi.",
       "«Botni ulash»: saytni serverga joylagandan keyin bir marta bosiladi (webhook va «🍲 Menyu» tugmasini sozlaydi).",
+      "🧹 Buyurtmalarni tozalash (eng pastda): baza to'lib qolmasligi uchun eski buyurtmalarni sana oralig'i bo'yicha o'chirasiz. «Sanadan»–«Sanagacha» tanlab «Hisoblash» bosing — nechta o'chishi ko'rinadi. «O'chirish» faqat tugallangan va bekor qilingan buyurtmalarni o'chiradi; faol buyurtmalar saqlanadi. Amalni ortga qaytarib bo'lmaydi, shuning uchun tasdiqlash so'raladi. (Kunlik hisobotlar bazada saqlanmaydi — ularni o'chirish shart emas.)",
     ],
   },
 ];
