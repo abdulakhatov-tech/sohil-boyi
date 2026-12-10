@@ -100,6 +100,9 @@ const orderSchema = new Schema(
     accessToken: { type: String, select: false },
     ipHash: { type: String, index: true, select: false },
     history: [{ status: String, at: Date, by: String, _id: false }],
+    // Promo-kod (ixtiyoriy): qo'llangan kod va u bergan chegirma (so'm)
+    promoCode: { type: String, default: null },
+    promoDiscount: { type: Number, default: 0 },
     adminMessageId: Number,
     adminChatId: Number,
     // "Qabul qilinmadi" eslatмаси xabari id'si — asl karta bilan birga sinxron tahrirlanadi
@@ -130,6 +133,25 @@ const broadcastSchema = new Schema(
   { timestamps: true },
 );
 broadcastSchema.index({ createdAt: -1 });
+
+// ---------- Promo-kod (chegirma kodi) ----------
+// Mijoz buyurtmada kod kiritadi → chegirma. usedCount/revenue har buyurtmada
+// yangilanadi — admin qaysi kampaniya qancha buyurtma/tushum keltirganini ko'radi.
+const promoSchema = new Schema(
+  {
+    code: { type: String, required: true, unique: true, uppercase: true, trim: true },
+    type: { type: String, enum: ["percent", "fixed"], default: "percent" },
+    value: { type: Number, required: true, min: 0 }, // percent: 1–90 | fixed: so'm
+    minOrder: { type: Number, default: 0 }, // shu summadan boshlab amal qiladi
+    maxUses: { type: Number, default: 0 }, // 0 = cheksiz
+    usedCount: { type: Number, default: 0 },
+    revenue: { type: Number, default: 0 }, // shu kod bilan kelgan jami tushum
+    active: { type: Boolean, default: true },
+    expiresAt: { type: Date, default: null },
+    label: { type: String, default: "" }, // masalan "Zafarobod guruhi"
+  },
+  { timestamps: true },
+);
 
 // ---------- Sozlamalar (bitta hujjat) ----------
 const settingsSchema = new Schema({
@@ -175,6 +197,7 @@ export const Order = model("Order", orderSchema);
 export const Settings = model("Settings", settingsSchema);
 export const Counter = model("Counter", counterSchema);
 export const Broadcast = model("Broadcast", broadcastSchema);
+export const PromoCode = model("PromoCode", promoSchema);
 
 export type OrderDoc = InferSchemaType<typeof orderSchema> & { _id: Types.ObjectId; createdAt: Date };
 export type SettingsDoc = InferSchemaType<typeof settingsSchema>;

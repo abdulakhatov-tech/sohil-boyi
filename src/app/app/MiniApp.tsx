@@ -12,6 +12,7 @@ import ThemeSwitcher from "@/components/ThemeSwitcher";
 import { readBrandColor } from "@/components/ThemeProvider";
 import { discountedPrice, orderSteps, som, STATUS_LABEL } from "@/lib/format";
 import { inDeliveryZone, isDeliveryZoneSet } from "@/lib/geo";
+import { promoDiscountAmount, type PromoLike } from "@/lib/promo";
 
 // Xarita faqat brauzerда yuklanadi (Leaflet window'ga tayanadi)
 const MapPicker = dynamic(() => import("./MapPicker"), {
@@ -99,6 +100,11 @@ export default function MiniApp() {
   const [payment, setPayment] = useState<Payment>("cash");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+  // Promo-kod
+  const [promoText, setPromoText] = useState("");
+  const [promo, setPromo] = useState<(PromoLike & { code: string }) | null>(null);
+  const [promoMsg, setPromoMsg] = useState("");
+  const [promoBusy, setPromoBusy] = useState(false);
   const [placed, setPlaced] = useState<{ id: string; number: number; total: number; token?: string } | null>(null);
   const [myOrders, setMyOrders] = useState<MyOrder[] | null>(null);
   const [hasWebOrders, setHasWebOrders] = useState(false);
@@ -196,7 +202,9 @@ export default function MiniApp() {
   const itemsTotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const itemsCount = lines.reduce((s, l) => s + l.qty, 0);
   const deliveryFee = type === "delivery" ? shop?.deliveryFee ?? 0 : 0;
-  const total = itemsTotal + deliveryFee;
+  // Promo chegirma — kod qo'llangan bo'lsa, joriy itemsTotal'dan hisoblanadi (server qayta tekshiradi)
+  const promoDiscount = promo ? promoDiscountAmount(promo, itemsTotal) : 0;
+  const total = Math.max(0, itemsTotal + deliveryFee - promoDiscount);
   const belowMin = !!shop?.minOrder && itemsTotal < shop.minOrder;
 
   // Yetkazib berish zonasi
@@ -295,6 +303,28 @@ export default function MiniApp() {
   const setItemNote = (productId: string, sizeIndex: number, note: string) =>
     setCart((c) => c.map((l) => (l.productId === productId && l.sizeIndex === sizeIndex ? { ...l, note } : l)));
 
+  // ---------- Promo-kod ----------
+  const applyPromo = async () => {
+    const code = promoText.trim();
+    if (!code) return;
+    setPromoBusy(true); setPromoMsg("");
+    try {
+      const res = await fetch("/api/promo/validate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code, itemsTotal }),
+      });
+      const d = await res.json();
+      if (!d.ok) { setPromo(null); setPromoMsg(d.error || t("Kod ishlamadi")); return; }
+      setPromo({ code: d.code, type: d.type, value: d.value, minOrder: d.minOrder });
+      setPromoMsg("");
+      haptic("medium");
+      showToast(t("Promo-kod qo'llandi") + " 🎟");
+    } catch { setPromoMsg(t("Kodni tekshirib bo'lmadi")); }
+    finally { setPromoBusy(false); }
+  };
+  const clearPromo = () => { setPromo(null); setPromoText(""); setPromoMsg(""); };
+
   // ---------- Buyurtma yuborish ----------
   const submit = useCallback(async () => {
     setFormError("");
@@ -326,6 +356,7 @@ export default function MiniApp() {
           location: type === "delivery" && geo ? geo : undefined,
           comment: comment || undefined,
           scheduledAt: schedule === "later" && scheduledAt ? new Date(scheduledAt).toISOString() : undefined,
+          promoCode: promo?.code || undefined,
         }),
       });
       const data = await res.json();
@@ -342,6 +373,8 @@ export default function MiniApp() {
       setGeo(null);
       setSchedule("now");
       setScheduledAt("");
+      setPromo(null);
+      setPromoText("");
       setView("done");
       setMyOrders(null);
     } catch (e) {
@@ -351,7 +384,7 @@ export default function MiniApp() {
       setSubmitting(false);
       tg?.MainButton.hideProgress();
     }
-  }, [tg, name, phone, type, address, geo, comment, payment, lines, belowMin, shop, schedule, scheduledAt, t]);
+  }, [tg, name, phone, type, address, geo, comment, payment, lines, belowMin, shop, schedule, scheduledAt, promo, t]);
 
   // Yangi ma'lumotни qo'llaymiz va holat o'zgargan bo'lsa ovoz/bildirishnoma beramiz
   const applyOrders = useCallback((orders: MyOrder[]) => {
@@ -848,7 +881,26 @@ export default function MiniApp() {
             <input value={comment} onChange={(e) => setComment(e.target.value)} className={inputCls} placeholder={t("Masalan: piyozsiz, achchiqroq")} />
           </Field>
 
-          <Totals itemsTotal={itemsTotal} deliveryFee={deliveryFee} total={total} />
+          <Field label={`🎟 ${t("Promo-kod")}`}>
+            {promo ? (
+              <div className="flex items-center justify-between rounded-xl border border-green-500/40 bg-green-500/10 px-3 py-2.5 text-sm">
+                <span className="font-semibold text-green-300">✅ {promo.code} · −{som(promoDiscount)}</span>
+                <button type="button" onClick={clearPromo} className="text-xs font-semibold text-muted hover:text-fg">✕ {t("Olib tashlash")}</button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <input value={promoText} onChange={(e) => { setPromoText(e.target.value.toUpperCase()); setPromoMsg(""); }}
+                  onKeyDown={(e) => e.key === "Enter" && applyPromo()} className={inputCls} placeholder={t("Kodingiz bo'lsa kiriting")} maxLength={24} />
+                <button type="button" onClick={applyPromo} disabled={promoBusy || !promoText.trim()}
+                  className="shrink-0 rounded-xl bg-card-2 px-4 text-sm font-semibold text-fg transition active:scale-95 disabled:opacity-50">
+                  {promoBusy ? "..." : t("Qo'llash")}
+                </button>
+              </div>
+            )}
+            {promoMsg && <p className="mt-1.5 text-xs text-red-300">{promoMsg}</p>}
+          </Field>
+
+          <Totals itemsTotal={itemsTotal} deliveryFee={deliveryFee} discount={promoDiscount} discountLabel={promo?.code} total={total} />
           {formError && <p className="mt-3 rounded-xl bg-red-500/15 p-3 text-sm text-red-300">{formError}</p>}
           {!tg && (
             <FallbackButton
@@ -1252,12 +1304,13 @@ function Segmented({ value, onChange, options }: {
   );
 }
 
-function Totals({ itemsTotal, deliveryFee, total }: { itemsTotal: number; deliveryFee?: number; total?: number }) {
+function Totals({ itemsTotal, deliveryFee, discount, discountLabel, total }: { itemsTotal: number; deliveryFee?: number; discount?: number; discountLabel?: string; total?: number }) {
   const t = useT();
   return (
     <div className="mt-6 space-y-2 rounded-2xl bg-card p-4 text-sm">
       <Row label={t("Mahsulotlar")} value={som(itemsTotal)} />
       {deliveryFee !== undefined && <Row label={t("Yetkazib berish")} value={deliveryFee ? som(deliveryFee) : t("bepul")} />}
+      {!!discount && <Row label={<span className="text-green-300">🎟 {t("Chegirma")}{discountLabel ? ` (${discountLabel})` : ""}</span>} value={<span className="text-green-300">−{som(discount)}</span>} />}
       <div className="border-t border-line pt-2">
         <Row label={<b className="text-base">{t("Jami")}</b>} value={<b className="text-base text-price">{som(total ?? itemsTotal)}</b>} />
       </div>

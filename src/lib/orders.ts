@@ -4,11 +4,12 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { connectDB } from "./db";
 import {
-  Customer, getSettings, nextOrderNumber, Order, OrderDoc, OrderStatus, PAYMENT_METHODS, Product,
+  Customer, getSettings, nextOrderNumber, Order, OrderDoc, OrderStatus, PAYMENT_METHODS, Product, PromoCode,
 } from "./models";
 import { discountedPrice, formatTime, nextStatuses, orderSteps, PAYMENT_LABEL, som, STATUS_LABEL } from "./format";
 import { inDeliveryZone } from "./geo";
 import { hoursText, isOpenNow } from "./hours";
+import { normalizeCode, promoDiscountAmount, promoError } from "./promo";
 import type { TgUser } from "./telegram-auth";
 
 let _api: Api | null = null;
@@ -44,6 +45,7 @@ export const orderInputSchema = z.object({
   comment: z.string().trim().max(300).optional(),
   payment: z.enum(PAYMENT_METHODS),
   scheduledAt: z.string().datetime().optional(),
+  promoCode: z.string().trim().max(24).optional(),
 });
 export type OrderInput = z.infer<typeof orderInputSchema>;
 
@@ -114,6 +116,19 @@ export async function createOrder(user: TgUser | null, input: OrderInput, meta: 
   }
   const deliveryFee = input.type === "delivery" ? settings.deliveryFee : 0;
 
+  // Promo-kod (ixtiyoriy): bazadan tekshiriladi, chegirma serverda hisoblanadi
+  let promoCode: string | undefined;
+  let promoDiscount = 0;
+  if (input.promoCode) {
+    const code = normalizeCode(input.promoCode);
+    const promo = await PromoCode.findOne({ code }).lean();
+    const err = promoError(promo, itemsTotal);
+    if (err) throw new OrderError(err);
+    promoDiscount = promoDiscountAmount(promo!, itemsTotal);
+    promoCode = code;
+  }
+  const total = Math.max(0, itemsTotal + deliveryFee - promoDiscount);
+
   // Rejалashtirilган vaqt (ixtiyoriy): 10 daqiqа — 2 kun oralig'ida
   let scheduledAt: Date | undefined;
   if (input.scheduledAt) {
@@ -140,7 +155,9 @@ export async function createOrder(user: TgUser | null, input: OrderInput, meta: 
     scheduledAt,
     itemsTotal,
     deliveryFee,
-    total: itemsTotal + deliveryFee,
+    promoCode,
+    promoDiscount,
+    total,
     status: "new",
     source: isWeb ? "web" : "telegram",
     accessToken,
@@ -161,6 +178,14 @@ export async function createOrder(user: TgUser | null, input: OrderInput, meta: 
         $inc: { ordersCount: 1 },
       },
       { upsert: true },
+    );
+  }
+
+  // Promo-kod ishlatilishini qayd etamiz (maxUses sharti bilan — ortib ketmasin)
+  if (promoCode) {
+    await PromoCode.updateOne(
+      { code: promoCode, $or: [{ maxUses: 0 }, { $expr: { $lt: ["$usedCount", "$maxUses"] } }] },
+      { $inc: { usedCount: 1, revenue: total } },
     );
   }
 
@@ -237,6 +262,7 @@ export function adminOrderText(o: OrderDoc) {
       "🍽 <b>Buyurtma:</b>",
       ...items,
       o.deliveryFee ? `➕ Yetkazib berish — ${som(o.deliveryFee)}` : "",
+      o.promoDiscount ? `🎟 Promo ${o.promoCode ?? ""} — −${som(o.promoDiscount)}` : "",
     ],
     [`💰 <b>Jami: ${som(o.total ?? 0)}</b>`],
   ];

@@ -128,6 +128,13 @@ const T: Record<string, Entry> = {
 
   // --- Mahsulot / kartalar ---
   "Savatga qo'shish": { ru: "В корзину", en: "Add to cart" },
+  "Promo-kod": { ru: "Промокод", en: "Promo code" },
+  "Qo'llash": { ru: "Применить", en: "Apply" },
+  "Olib tashlash": { ru: "Убрать", en: "Remove" },
+  "Kodingiz bo'lsa kiriting": { ru: "Введите промокод", en: "Enter your code" },
+  "Promo-kod qo'llandi": { ru: "Промокод применён", en: "Promo code applied" },
+  "Kod ishlamadi": { ru: "Код не сработал", en: "Code didn't work" },
+  "Kodni tekshirib bo'lmadi": { ru: "Не удалось проверить код", en: "Couldn't check the code" },
   "Yopish": { ru: "Закрыть", en: "Close" },
   "Kamaytirish": { ru: "Уменьшить", en: "Decrease" },
   "Ko'paytirish": { ru: "Увеличить", en: "Increase" },

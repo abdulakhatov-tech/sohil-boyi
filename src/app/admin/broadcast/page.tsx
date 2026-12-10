@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/components/admin/api";
 import { Button, Card, ErrorText, Label, useConfirm } from "@/components/admin/ui";
 import { som } from "@/lib/format";
+import PromoCodes from "@/components/admin/PromoCodes";
 
 interface DiscountedItem {
   name: string;
@@ -212,6 +213,8 @@ export default function BroadcastPage() {
           {info.last.failed ? `, ${info.last.failed} xato` : ""}.
         </p>
       )}
+
+      <PromoCodes />
       {confirmUI}
     </div>
   );

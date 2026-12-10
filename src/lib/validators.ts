@@ -50,3 +50,16 @@ export const settingsInput = z.object({
 export const broadcastInput = z.object({
   message: z.string().trim().min(1, "Xabar matnini kiriting").max(3000, "Xabar juda uzun (3000 belgigacha)"),
 });
+
+export const promoInput = z
+  .object({
+    code: z.string().trim().min(2, "Kod kamida 2 belgi").max(24).regex(/^[A-Za-z0-9]+$/, "Faqat harf va raqam"),
+    type: z.enum(["percent", "fixed"]),
+    value: z.number().int().min(1, "Qiymat 1 dan kam bo'lmasin"),
+    minOrder: z.number().int().min(0).default(0),
+    maxUses: z.number().int().min(0).default(0),
+    active: z.boolean().default(true),
+    expiresAt: z.string().datetime().nullable().optional(),
+    label: z.string().trim().max(60).default(""),
+  })
+  .refine((p) => p.type !== "percent" || p.value <= 90, { message: "Foiz 90 dan oshmasin", path: ["value"] });
