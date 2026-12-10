@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { api } from "@/components/admin/api";
 import { Button, Card, ErrorText, inputCls, Label, Toggle } from "@/components/admin/ui";
+import OrderCleanup from "@/components/admin/OrderCleanup";
 
 const MapPicker = dynamic(() => import("@/app/app/MapPicker"), {
   ssr: false,
@@ -138,6 +139,8 @@ export default function SettingsPage() {
         <Button variant="ghost" onClick={setup}>Botni ulash</Button>
         {setupMsg && <p className="whitespace-pre-line break-words text-sm">{setupMsg}</p>}
       </Card>
+
+      <OrderCleanup />
     </div>
   );
 }
