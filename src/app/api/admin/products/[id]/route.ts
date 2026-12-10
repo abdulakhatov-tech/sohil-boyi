@@ -3,6 +3,7 @@ import { adminRoute, currentRole, ensureRole, ForbiddenError } from "@/lib/admin
 import { ImageModel, Product } from "@/lib/models";
 import { productInput } from "@/lib/validators";
 import { roleAtLeast } from "@/lib/roles";
+import { destroyCloudinaryImage } from "@/lib/cloudinary";
 
 type P = { params: Promise<{ id: string }> };
 
@@ -30,6 +31,10 @@ export const PATCH = adminRoute(async (req: Request, { params }: P) => {
   if (before?.imageId && String(product?.imageId ?? "") !== String(before.imageId)) {
     await ImageModel.findByIdAndDelete(before.imageId);
   }
+  // Eski Cloudinary rasm almashtirilgan/olib tashlangan bo'lsa — Cloudinary'dan ham o'chiramiz
+  if (before?.imagePublicId && before.imagePublicId !== (product?.imagePublicId ?? null)) {
+    await destroyCloudinaryImage(before.imagePublicId);
+  }
   return NextResponse.json({ product });
 });
 
@@ -38,5 +43,7 @@ export const DELETE = adminRoute(async (_req: Request, { params }: P) => {
   const { id } = await params;
   const p = await Product.findByIdAndDelete(id);
   if (p?.imageId) await ImageModel.findByIdAndDelete(p.imageId);
+  // Mahsulot bilan birga uning Cloudinary rasmi ham o'chadi
+  if (p?.imagePublicId) await destroyCloudinaryImage(p.imagePublicId);
   return NextResponse.json({ ok: true });
 });
