@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import { getSettings } from "@/lib/models";
 import { adminChatId, tgApi } from "@/lib/orders";
 import { getStats, statsText } from "@/lib/stats";
+import { dbUsageLine, getDbUsage } from "@/lib/db-usage";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export async function GET(req: Request) {
   const chatId = await adminChatId();
   if (!chatId) return NextResponse.json({ error: "Admin guruh sozlanmagan" }, { status: 400 });
   const s = await getSettings();
-  await tgApi().sendMessage(chatId, statsText(await getStats(1), s.shopName));
+  const [stats, usage] = await Promise.all([getStats(1), getDbUsage()]);
+  await tgApi().sendMessage(chatId, statsText(stats, s.shopName) + dbUsageLine(usage));
   return NextResponse.json({ ok: true });
 }
