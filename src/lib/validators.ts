@@ -59,6 +59,7 @@ export const promoInput = z
     minOrder: z.number().int().min(0).default(0),
     maxUses: z.number().int().min(0).default(0),
     active: z.boolean().default(true),
+    showOnSite: z.boolean().default(true),
     expiresAt: z.string().datetime().nullable().optional(),
     label: z.string().trim().max(60).default(""),
   })

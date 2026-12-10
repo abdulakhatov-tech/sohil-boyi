@@ -129,6 +129,10 @@ const T: Record<string, Entry> = {
   // --- Mahsulot / kartalar ---
   "Savatga qo'shish": { ru: "В корзину", en: "Add to cart" },
   "Promo-kod": { ru: "Промокод", en: "Promo code" },
+  "Promo-kodlar": { ru: "Промокоды", en: "Promo codes" },
+  "buyurtma vaqtida kiriting": { ru: "введите при заказе", en: "enter at checkout" },
+  "Nusxalash": { ru: "Копировать", en: "Copy" },
+  "nusxalandi": { ru: "скопировано", en: "copied" },
   "Qo'llash": { ru: "Применить", en: "Apply" },
   "Olib tashlash": { ru: "Убрать", en: "Remove" },
   "Kodingiz bo'lsa kiriting": { ru: "Введите промокод", en: "Enter your code" },

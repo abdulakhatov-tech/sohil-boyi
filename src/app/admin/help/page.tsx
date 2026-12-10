@@ -113,12 +113,25 @@ const SECTIONS: Section[] = [
   },
   {
     min: "owner",
+    icon: "🎟",
+    title: "Promo-kodlar",
+    intro: "Mijozlarga chegirma kodlari berish va har bir kodning samarasini kuzatish (E'lon sahifasida, pastda).",
+    steps: [
+      "«🎟 Promo-kodlar» bo'limida yangi kod yarating: Kod (masalan ZAFAR10), turi (foiz % yoki so'mda belgilangan), chegirma miqdori, minimal buyurtma, nechta marta ishlatilishi, amal muddati va izoh/kampaniya nomi (masalan «Zafarobod guruhi»). «➕ Kod qo'shish» bosing.",
+      "🌐 «Asosiy sahifada ko'rsatilsin»: yoqilgan bo'lsa kod bosh sahifada reklama bo'lib chiqadi (hamma ko'radi). Faqat bitta guruh uchun maxsus kod bo'lsa — o'chirib qo'ying: u saytda ko'rinmaydi, faqat kodni bilganlar ishlatadi (shunda qaysi guruh buyurtma berganini aniq bilasiz).",
+      "Har kod yonida: nechta marta ishlatilgani 📊 va qancha tushum 💰 kelgani ko'rinadi — qaysi reklama ishlayotganini shundan bilasiz.",
+      "Kodni vaqtincha o'chirib qo'yish (yon tugma) yoki butunlay o'chirish mumkin. O'chirilgan kod buyurtmalariga ta'sir qilmaydi.",
+      "Mijoz buyurtma rasmiylashtirayotganda kodni kiritib «Qo'llash» bossa — chegirma qo'llanadi. Buyurtma kartangizda ham qaysi kod va qancha chegirma berilgani ko'rinadi.",
+    ],
+  },
+  {
+    min: "owner",
     icon: "⚙️",
     title: "Sozlamalar",
     intro: "Do'kon ma'lumotlari va bot sozlamalari.",
     steps: [
       "Do'kon nomi, telefon, manzil, ish vaqti, Instagram, yetkazib berish narxi va minimal buyurtmani shu yerda o'zgartirasiz.",
-      "🟢/🔴 Do'konni ochish/yopish: yopiq bo'lsa mijozlar menyuni ko'radi, lekin buyurtma bera olmaydi.",
+      "🟢/🔴 Do'konni ochish/yopish: yopiq bo'lsa mijozlar menyuni ko'radi, lekin buyurtma bera olmaydi. «🕒 Avtomatik ish vaqti» yoqilsa — ochilish/yopilish vaqtini kiritasiz va do'kon o'sha vaqtda o'zi ochilib-yopiladi (qo'lda bosish shart emas).",
       "Buyurtmalar guruhi ID: guruhda «/id» yozib olingan raqamni kiriting — yangi buyurtmalar o'sha guruhga tushadi.",
       "«Botni ulash»: saytni serverga joylagandan keyin bir marta bosiladi (webhook va «🍲 Menyu» tugmasini sozlaydi).",
       "🧹 Buyurtmalarni tozalash (eng pastda): baza to'lib qolmasligi uchun eski buyurtmalarni sana oralig'i bo'yicha o'chirasiz. «Sanadan»–«Sanagacha» tanlab «Hisoblash» bosing — nechta o'chishi ko'rinadi. «O'chirish» faqat tugallangan va bekor qilingan buyurtmalarni o'chiradi; faol buyurtmalar saqlanadi. Amalni ortga qaytarib bo'lmaydi, shuning uchun tasdiqlash so'raladi. (Kunlik hisobotlar bazada saqlanmaydi — ularni o'chirish shart emas.)",

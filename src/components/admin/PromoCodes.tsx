@@ -8,10 +8,10 @@ import { som } from "@/lib/format";
 interface Promo {
   _id: string; code: string; type: "percent" | "fixed"; value: number;
   minOrder: number; maxUses: number; usedCount: number; revenue: number;
-  active: boolean; expiresAt: string | null; label: string;
+  active: boolean; showOnSite: boolean; expiresAt: string | null; label: string;
 }
 
-const empty = { code: "", type: "percent" as "percent" | "fixed", value: "", minOrder: "", maxUses: "", expires: "", label: "" };
+const empty = { code: "", type: "percent" as "percent" | "fixed", value: "", minOrder: "", maxUses: "", expires: "", label: "", showOnSite: true };
 
 export default function PromoCodes() {
   const [promos, setPromos] = useState<Promo[] | null>(null);
@@ -36,6 +36,7 @@ export default function PromoCodes() {
         json: {
           code: f.code, type: f.type, value: num(f.value),
           minOrder: num(f.minOrder), maxUses: num(f.maxUses), label: f.label.trim(), active: true,
+          showOnSite: f.showOnSite,
           expiresAt: f.expires ? new Date(`${f.expires}T23:59:59+05:00`).toISOString() : null,
         },
       });
@@ -47,6 +48,11 @@ export default function PromoCodes() {
 
   const toggle = async (p: Promo) => {
     try { await api(`/api/admin/promo/${p._id}`, { method: "PATCH", json: { active: !p.active } }); load(); }
+    catch (e) { setError((e as Error).message); }
+  };
+
+  const toggleSite = async (p: Promo) => {
+    try { await api(`/api/admin/promo/${p._id}`, { method: "PATCH", json: { showOnSite: !p.showOnSite } }); load(); }
     catch (e) { setError((e as Error).message); }
   };
 
@@ -92,7 +98,14 @@ export default function PromoCodes() {
         <Label text="Izoh / kampaniya nomi (ixtiyoriy)">
           <input value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })} className={inputCls} placeholder="Zafarobod guruhi" maxLength={60} />
         </Label>
-        <div className="flex items-end">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-card px-3 py-2 sm:col-span-2">
+          <div>
+            <div className="text-sm font-medium">🌐 Asosiy sahifada ko&apos;rsatilsin</div>
+            <div className="text-xs text-muted">Maxsus (faqat guruh uchun) kodni bu yerdan o&apos;chiring — saytda ko&apos;rinmaydi.</div>
+          </div>
+          <Toggle checked={f.showOnSite} onChange={() => setF({ ...f, showOnSite: !f.showOnSite })} />
+        </div>
+        <div className="flex items-end sm:col-span-2">
           <Button onClick={create} disabled={busy} className="w-full">➕ Kod qo&apos;shish</Button>
         </div>
       </div>
@@ -129,6 +142,9 @@ export default function PromoCodes() {
                   <span>💰 Tushum: <b className="text-fg">{som(p.revenue)}</b></span>
                   {p.minOrder > 0 && <span>min: {som(p.minOrder)}</span>}
                   {p.expiresAt && <span>⏳ {new Date(p.expiresAt).toLocaleDateString("ru-RU")}</span>}
+                  <button onClick={() => toggleSite(p)} className={p.showOnSite ? "text-brand hover:underline" : "hover:underline"}>
+                    {p.showOnSite ? "🌐 Saytda ko'rinadi" : "🌐 Saytda yashirin"}
+                  </button>
                   <button onClick={() => remove(p)} className="ml-auto text-red-300 hover:underline">O&apos;chirish</button>
                 </div>
               </div>

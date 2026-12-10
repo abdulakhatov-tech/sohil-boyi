@@ -1,8 +1,8 @@
 import { connectDB } from "@/lib/db";
-import { Category, getSettings, Product } from "@/lib/models";
+import { Category, getSettings, Product, PromoCode } from "@/lib/models";
 import { productImage } from "@/lib/img";
 import { hoursText, isOpenNow } from "@/lib/hours";
-import LandingClient, { CatItem, PopularItem } from "./LandingClient";
+import LandingClient, { CatItem, PopularItem, PromoBanner } from "./LandingClient";
 
 // Sahifa 60 soniyada bir qayta quriladi (ISR) — tez ochiladi, lekin do'kon holati/menyu
 // o'zgarishi eng ko'pi 60s ichida aks etadi. Darhol kerak bo'lsa bu qiymatni kamaytiring.
@@ -27,6 +27,28 @@ async function loadPopular(): Promise<PopularItem[]> {
     // Rasmli mahsulotlar oldinga — ko'rinishi chiroyliroq bo'ladi; eng ko'pi 8 ta
     items.sort((a, b) => (a.image ? 0 : 1) - (b.image ? 0 : 1));
     return items.slice(0, 8);
+  } catch {
+    return [];
+  }
+}
+
+// Asosiy sahifada ko'rsatiladigan faol promo-kodlar (owner "Saytda ko'rsatish" ni yoqqanlari,
+// muddati o'tmagan, limiti tugamagan). Maxfiy (guruh) kodlar showOnSite=false bo'lib chiqmaydi.
+async function loadPromos(): Promise<PromoBanner[]> {
+  try {
+    await connectDB();
+    const now = new Date();
+    const promos = await PromoCode.find({
+      active: true,
+      showOnSite: true,
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+    return promos
+      .filter((p) => !(p.maxUses > 0 && p.usedCount >= p.maxUses))
+      .slice(0, 4)
+      .map((p) => ({ code: p.code, type: p.type as "percent" | "fixed", value: p.value, minOrder: p.minOrder ?? 0 }));
   } catch {
     return [];
   }
@@ -82,7 +104,7 @@ async function loadShop() {
 }
 
 export default async function Home() {
-  const [shop, popular, categories] = await Promise.all([loadShop(), loadPopular(), loadCategories()]);
+  const [shop, popular, categories, promos] = await Promise.all([loadShop(), loadPopular(), loadCategories(), loadPromos()]);
   const botUsername = (shop.botUsername || process.env.BOT_USERNAME || "").replace(/^@/, "") || null;
   const telHref = `tel:${shop.phone.replace(/[^\d+]/g, "")}`;
   const { botUsername: _omit, ...landingShop } = shop;
@@ -93,6 +115,7 @@ export default async function Home() {
       shop={landingShop}
       popular={popular}
       categories={categories}
+      promos={promos}
       botUsername={botUsername}
       telHref={telHref}
     />

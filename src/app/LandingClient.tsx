@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import SiteFooter from "@/components/SiteFooter";
@@ -10,6 +11,7 @@ import { discountedPrice, som } from "@/lib/format";
 
 export interface PopularItem { id: string; name: string; price: number; image: string | null; emoji: string; discountPercent: number }
 export interface CatItem { id: string; name: string; emoji: string }
+export interface PromoBanner { code: string; type: "percent" | "fixed"; value: number; minOrder: number }
 export interface LandingShop {
   shopName: string;
   slogan: string;
@@ -24,16 +26,25 @@ export default function LandingClient({
   shop,
   popular,
   categories,
+  promos,
   botUsername,
   telHref,
 }: {
   shop: LandingShop;
   popular: PopularItem[];
   categories: CatItem[];
+  promos: PromoBanner[];
   botUsername: string | null;
   telHref: string;
 }) {
   const t = useT();
+  const [copied, setCopied] = useState("");
+  const copyCode = (code: string) => {
+    navigator.clipboard?.writeText(code).then(
+      () => { setCopied(code); setTimeout(() => setCopied(""), 1500); },
+      () => {},
+    );
+  };
   const steps = [
     { n: "1", icon: "🍲", title: t("Tanlang"), text: t("Menyudan yoqtirgan taomlaringizni savatga qo'shing.") },
     { n: "2", icon: "📝", title: t("Ma'lumot qoldiring"), text: t("Ism, telefon va manzilingizni kiriting.") },
@@ -56,6 +67,30 @@ export default function LandingClient({
           </div>
         </div>
       </div>
+
+      {/* Promo-kodlar lentasi — faqat "Saytda ko'rsatish" yoqilgan faol kodlar */}
+      {promos.length > 0 && (
+        <section className="border-b border-brand/20 bg-gradient-to-r from-brand/15 via-brand/5 to-transparent">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
+            <span className="text-sm font-extrabold text-brand">🎟 {t("Promo-kodlar")}:</span>
+            {promos.map((p) => (
+              <button
+                key={p.code}
+                type="button"
+                onClick={() => copyCode(p.code)}
+                title={t("Nusxalash")}
+                className="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-card px-3 py-1 text-sm transition hover:border-brand active:scale-95"
+              >
+                <b className="tracking-wide text-fg">{p.code}</b>
+                <span className="font-bold text-brand">{p.type === "percent" ? `−${p.value}%` : `−${som(p.value)}`}</span>
+                {p.minOrder > 0 && <span className="text-xs text-muted">({som(p.minOrder)}+)</span>}
+                <span className="text-xs text-muted">{copied === p.code ? `✓ ${t("nusxalandi")}` : "📋"}</span>
+              </button>
+            ))}
+            <span className="text-xs text-muted">— {t("buyurtma vaqtida kiriting")}</span>
+          </div>
+        </section>
+      )}
 
       {/* Hero */}
       <section className="relative overflow-hidden">

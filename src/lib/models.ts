@@ -147,6 +147,7 @@ const promoSchema = new Schema(
     usedCount: { type: Number, default: 0 },
     revenue: { type: Number, default: 0 }, // shu kod bilan kelgan jami tushum
     active: { type: Boolean, default: true },
+    showOnSite: { type: Boolean, default: true }, // asosiy sahifada reklama qilinsinmi
     expiresAt: { type: Date, default: null },
     label: { type: String, default: "" }, // masalan "Zafarobod guruhi"
   },
