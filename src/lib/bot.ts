@@ -41,8 +41,19 @@ export function getBot() {
 
   bot.command("start", async (ctx) => {
     if (ctx.chat.type !== "private") return;
-    // Botga qaytgan bo'lsa, "bloklangan" belgisini olib tashlaymiz (yana xabar yuborsa bo'ladi)
-    if (ctx.from) await Customer.updateOne({ tgId: ctx.from.id }, { $set: { botBlocked: false } });
+    // Botga kirgan har bir odamni saqlaymiz (buyurtma bermasa ham ko'rinib tursin).
+    // Ism faqat yangi yozuvda qo'yiladi ($setOnInsert) — keyin buyurtmada kiritilgan ism ustun.
+    if (ctx.from) {
+      const tgName = [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(" ").trim();
+      await Customer.updateOne(
+        { tgId: ctx.from.id },
+        {
+          $set: { botBlocked: false, ...(ctx.from.username ? { username: ctx.from.username } : {}) },
+          ...(tgName ? { $setOnInsert: { name: tgName } } : {}),
+        },
+        { upsert: true },
+      );
+    }
 
     // Saytdan berilgan buyurtmani shu hisobga bog'lash: /start o_<id>_<token>
     const payload = typeof ctx.match === "string" ? ctx.match.match(/^o_([a-f0-9]{24})_([a-f0-9]{16})$/) : null;

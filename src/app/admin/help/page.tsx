@@ -113,6 +113,19 @@ const SECTIONS: Section[] = [
   },
   {
     min: "owner",
+    icon: "👥",
+    title: "Mijozlar",
+    intro: "Botga kirgan va buyurtma bergan odamlar ro'yxati (yon menyuda yoki telefonda tepada 👥).",
+    steps: [
+      "Har kim botda /start bossa yoki buyurtma bersa — avtomatik ro'yxatga tushadi: ismi, @username, telefoni, nechta buyurtma bergani va qachon qo'shilgani.",
+      "Yuqorida qisqa hisob: jami foydalanuvchi, obunachilar (chegirma xabarlariga) va buyurtma berganlar soni.",
+      "Qidiruv: ism, @username yoki telefon bo'yicha. Ro'yxat eng yangi mijozdan boshlanadi (eng ko'pi 300 ta ko'rsatiladi, qolganini qidiruv orqali toping).",
+      "@username ustiga bossangiz — mijozning Telegram profiliga o'tasiz (to'g'ridan-to'g'ri yozsangiz bo'ladi).",
+      "Eslatma: bu ro'yxat ulanganidan keyin botga kirganlarni to'liq ko'rsatadi. Ilgari kirib hech buyurtma bermagan odamlar faqat botga qayta kirsa yoki buyurtma bersa paydo bo'ladi.",
+    ],
+  },
+  {
+    min: "owner",
     icon: "🎟",
     title: "Promo-kodlar",
     intro: "Mijozlarga chegirma kodlari berish va har bir kodning samarasini kuzatish (E'lon sahifasida, pastda).",
