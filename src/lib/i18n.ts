@@ -21,7 +21,7 @@ const T: Record<string, Entry> = {
   "Hozir ochiq": { ru: "Сейчас открыто", en: "Open now" },
   "Hozir yopiq": { ru: "Сейчас закрыто", en: "Closed now" },
   "Vaqtincha yopiq": { ru: "Временно закрыто", en: "Temporarily closed" },
-  "Do'kon vaqtincha yopiq. Menyuni ko'rishingiz mumkin.": { ru: "Заведение временно закрыто. Меню можно посмотреть.", en: "We're temporarily closed. You can still browse the menu." },
+  "Hozircha vaqtincha yopiqmiz — tez orada qaytamiz! Menyuni ko'rib turishingiz mumkin.": { ru: "Мы временно закрыты — скоро вернёмся! Меню можно посмотреть.", en: "We're temporarily closed — back soon! You can still browse the menu." },
   "Milliy taomlar: osh, mastava, manti, shashlik va boshqalar. Onlayn buyurtma bering — yetkazib berish bepul.":
     { ru: "Национальные блюда: плов, мастава, манты, шашлык и другое. Закажите онлайн — доставка бесплатно.", en: "National dishes: plov, mastava, manti, shashlik and more. Order online — delivery is free." },
   "Menyu va buyurtma": { ru: "Меню и заказ", en: "Menu & order" },

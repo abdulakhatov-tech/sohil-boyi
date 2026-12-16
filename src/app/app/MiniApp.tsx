@@ -662,7 +662,7 @@ export default function MiniApp() {
             <div className="mx-4 mt-4 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-sm text-gold">
               {shop.manualClosed ? (
                 <>
-                  ⏸️ {t("Do'kon vaqtincha yopiq. Menyuni ko'rishingiz mumkin.")}
+                  ⏸️ {t("Hozircha vaqtincha yopiqmiz — tez orada qaytamiz! Menyuni ko'rib turishingiz mumkin.")}
                   {shop.closedNote ? <span className="mt-1 block opacity-90">{shop.closedNote}</span> : null}
                 </>
               ) : (
@@ -1092,7 +1092,8 @@ function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?
           <p className="hidden truncate text-xs font-semibold tracking-wide text-gold sm:block">{shop.slogan}</p>
           <p className="mt-0.5 hidden truncate text-xs text-muted sm:block">
             <span className={shop.isOpen ? "text-green-400" : "text-red-400"}>●</span>{" "}
-            {shop.isOpen ? t("Ochiq") : shop.manualClosed ? t("Vaqtincha yopiq") : t("Yopiq")} · {shop.workHours}
+            {shop.isOpen ? t("Ochiq") : shop.manualClosed ? t("Vaqtincha yopiq") : t("Yopiq")}
+            {!shop.manualClosed && <> · {shop.workHours}</>}
           </p>
         </div>
         <ThemeSwitcher />

@@ -105,7 +105,8 @@ export default function LandingClient({
               }`}
             >
               <span className={`h-2 w-2 rounded-full ${shop.isOpen ? "bg-green-400" : "bg-red-400"}`} />
-              {shop.isOpen ? t("Hozir ochiq") : shop.manualClosed ? t("Vaqtincha yopiq") : t("Hozir yopiq")} · {shop.workHours}
+              {shop.isOpen ? t("Hozir ochiq") : shop.manualClosed ? t("Vaqtincha yopiq") : t("Hozir yopiq")}
+              {!shop.manualClosed && <> · {shop.workHours}</>}
             </span>
             {!shop.isOpen && shop.manualClosed && shop.closedNote && (
               <p className="mt-2 text-sm font-medium text-red-300">{shop.closedNote}</p>

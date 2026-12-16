@@ -79,7 +79,13 @@ async function checkWebLimits(phone: string, ipHash?: string) {
 export async function createOrder(user: TgUser | null, input: OrderInput, meta: { ip?: string } = {}) {
   await connectDB();
   const settings = await getSettings();
-  if (!isOpenNow(settings)) throw new OrderError("Hozir buyurtma qabul qilinmayapti. Ish vaqti: " + hoursText(settings));
+  if (!isOpenNow(settings)) {
+    if (settings.manualClosed) {
+      const note = (settings.closedNote ?? "").trim();
+      throw new OrderError("Kechirasiz, hozircha vaqtincha yopiqmiz — tez orada qaytamiz! 🙏" + (note ? " " + note : ""));
+    }
+    throw new OrderError("Hozir buyurtma qabul qilinmayapti. Ish vaqti: " + hoursText(settings));
+  }
   if (input.type === "delivery") {
     if (!input.location) {
       throw new OrderError("Yetkazish nuqtasini xaritada belgilang");
