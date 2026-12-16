@@ -169,6 +169,10 @@ const settingsSchema = new Schema({
   autoHours: { type: Boolean, default: false },
   openTime: { type: String, default: "10:00" }, // "HH:MM"
   closeTime: { type: String, default: "23:00" }, // "HH:MM"
+  // Qo'lda vaqtincha yopish — ish vaqti bo'lsa ham do'konni darhol yopadi
+  // (shaxsiy sabab, tanaffus va h.k.). autoHours/isOpen'dan ustun turadi.
+  manualClosed: { type: Boolean, default: false },
+  closedNote: { type: String, default: "" }, // mijozga ko'rsatiladigan ixtiyoriy izoh
   // Yetkazib berish zonasi: do'kon (markaz) koordinatasi va radius (km).
   // radius 0 yoki markaz bo'sh bo'lsa — zona tekshiruvi o'chiq.
   lat: { type: Number, default: null },

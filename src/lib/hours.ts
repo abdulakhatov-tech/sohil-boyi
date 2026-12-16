@@ -7,6 +7,7 @@ export interface HoursLike {
   autoHours?: boolean;
   openTime?: string | null; // "HH:MM"
   closeTime?: string | null; // "HH:MM"
+  manualClosed?: boolean; // qo'lda vaqtincha yopish — hamma narsadan ustun
 }
 
 /** Toshkent (UTC+5, yoz/qish vaqti yo'q) bo'yicha yarim tundan hozirgacha daqiqalar. */
@@ -30,6 +31,7 @@ export function parseHM(s: string | null | undefined, fallback: number): number 
  * - autoHours yoq → openTime–closeTime oralig'i (yarim tundan oshsa ham to'g'ri ishlaydi).
  */
 export function isOpenNow(s: HoursLike, now = Date.now()): boolean {
+  if (s.manualClosed) return false; // qo'lda vaqtincha yopilgan — jadvaldan qat'i nazar
   if (!s.autoHours) return !!s.isOpen;
   const open = parseHM(s.openTime, 10 * 60);
   const close = parseHM(s.closeTime, 23 * 60);

@@ -36,6 +36,8 @@ export const settingsInput = z.object({
   minOrder: z.number().int().min(0),
   isOpen: z.boolean(),
   autoHours: z.boolean(),
+  manualClosed: z.boolean(),
+  closedNote: z.string().trim().max(120),
   openTime: z.string().trim().regex(/^\d{1,2}:\d{2}$/, "Vaqt HH:MM ko'rinishida bo'lsin"),
   closeTime: z.string().trim().regex(/^\d{1,2}:\d{2}$/, "Vaqt HH:MM ko'rinishida bo'lsin"),
   instagram: z.string().trim().max(200),

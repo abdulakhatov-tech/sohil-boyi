@@ -26,7 +26,7 @@ interface Product { id: string; name: string; description: string; image: string
 interface CategoryT { id: string; name: string; emoji: string; products: Product[] }
 interface Shop {
   name: string; slogan: string; phone: string; address: string; workHours: string;
-  deliveryFee: number; minOrder: number; isOpen: boolean; botUsername: string | null; instagram: string | null;
+  deliveryFee: number; minOrder: number; isOpen: boolean; manualClosed?: boolean; closedNote?: string; botUsername: string | null; instagram: string | null;
   lat: number | null; lng: number | null; deliveryRadiusKm: number;
   etaMin: number; etaMax: number;
 }
@@ -660,7 +660,14 @@ export default function MiniApp() {
 
           {!shop.isOpen && (
             <div className="mx-4 mt-4 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-sm text-gold">
-              ⏰ {t("Hozir yopiqmiz. Ish vaqti: {h}. Menyuni ko'rishingiz mumkin.", { h: shop.workHours })}
+              {shop.manualClosed ? (
+                <>
+                  ⏸️ {t("Do'kon vaqtincha yopiq. Menyuni ko'rishingiz mumkin.")}
+                  {shop.closedNote ? <span className="mt-1 block opacity-90">{shop.closedNote}</span> : null}
+                </>
+              ) : (
+                <>⏰ {t("Hozir yopiqmiz. Ish vaqti: {h}. Menyuni ko'rishingiz mumkin.", { h: shop.workHours })}</>
+              )}
             </div>
           )}
 
@@ -1085,7 +1092,7 @@ function Header({ shop, onOrders, hasOrders, showHome }: { shop: Shop; onOrders?
           <p className="hidden truncate text-xs font-semibold tracking-wide text-gold sm:block">{shop.slogan}</p>
           <p className="mt-0.5 hidden truncate text-xs text-muted sm:block">
             <span className={shop.isOpen ? "text-green-400" : "text-red-400"}>●</span>{" "}
-            {shop.isOpen ? t("Ochiq") : t("Yopiq")} · {shop.workHours}
+            {shop.isOpen ? t("Ochiq") : shop.manualClosed ? t("Vaqtincha yopiq") : t("Yopiq")} · {shop.workHours}
           </p>
         </div>
         <ThemeSwitcher />

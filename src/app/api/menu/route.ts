@@ -26,6 +26,8 @@ export async function GET() {
       deliveryFee: settings.deliveryFee,
       minOrder: settings.minOrder,
       isOpen: isOpenNow(settings),
+      manualClosed: !!settings.manualClosed,
+      closedNote: settings.manualClosed ? (settings.closedNote ?? "") : "",
       lat: settings.lat ?? null,
       lng: settings.lng ?? null,
       deliveryRadiusKm: settings.deliveryRadiusKm ?? 0,

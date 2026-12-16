@@ -19,6 +19,8 @@ export interface LandingShop {
   address: string;
   workHours: string;
   isOpen: boolean;
+  manualClosed: boolean;
+  closedNote: string;
   instagram: string;
 }
 
@@ -103,8 +105,11 @@ export default function LandingClient({
               }`}
             >
               <span className={`h-2 w-2 rounded-full ${shop.isOpen ? "bg-green-400" : "bg-red-400"}`} />
-              {shop.isOpen ? t("Hozir ochiq") : t("Hozir yopiq")} · {shop.workHours}
+              {shop.isOpen ? t("Hozir ochiq") : shop.manualClosed ? t("Vaqtincha yopiq") : t("Hozir yopiq")} · {shop.workHours}
             </span>
+            {!shop.isOpen && shop.manualClosed && shop.closedNote && (
+              <p className="mt-2 text-sm font-medium text-red-300">{shop.closedNote}</p>
+            )}
 
             <h1 className="mt-5 font-display text-5xl font-bold leading-[1.05] md:text-7xl">{shop.shopName}</h1>
             <p className="mt-3 text-lg font-semibold text-gold md:text-xl">{shop.slogan}</p>

@@ -145,6 +145,7 @@ const SECTIONS: Section[] = [
     steps: [
       "Do'kon nomi, telefon, manzil, ish vaqti, Instagram, yetkazib berish narxi va minimal buyurtmani shu yerda o'zgartirasiz.",
       "🟢/🔴 Do'konni ochish/yopish: yopiq bo'lsa mijozlar menyuni ko'radi, lekin buyurtma bera olmaydi. «🕒 Avtomatik ish vaqti» yoqilsa — ochilish/yopilish vaqtini kiritasiz va do'kon o'sha vaqtda o'zi ochilib-yopiladi (qo'lda bosish shart emas).",
+      "⏸️ Vaqtincha yopish (eng tepadagi tugma): ish vaqti bo'lsa ham, shaxsiy sabab yoki tanaffus uchun do'konni darhol yopadi — avtomatik jadvaldan ustun turadi. Mijozlar sayt va botda «Vaqtincha yopiq» deb ko'radi va buyurtma bera olmaydi. Ixtiyoriy izoh qoldirsangiz (masalan sababi yoki qachon ochilishi) mijozga ko'rsatiladi. Qaytadan ishlash uchun shu tugmani o'chiring.",
       "Buyurtmalar guruhi ID: guruhda «/id» yozib olingan raqamni kiriting — yangi buyurtmalar o'sha guruhga tushadi.",
       "«Botni ulash»: saytni serverga joylagandan keyin bir marta bosiladi (webhook va «🍲 Menyu» tugmasini sozlaydi).",
       "🧹 Buyurtmalarni tozalash (eng pastda): baza to'lib qolmasligi uchun eski buyurtmalarni sana oralig'i bo'yicha o'chirasiz. «Sanadan»–«Sanagacha» tanlab «Hisoblash» bosing — nechta o'chishi ko'rinadi. «O'chirish» faqat tugallangan va bekor qilingan buyurtmalarni o'chiradi; faol buyurtmalar saqlanadi. Amalni ortga qaytarib bo'lmaydi, shuning uchun tasdiqlash so'raladi. (Kunlik hisobotlar bazada saqlanmaydi — ularni o'chirish shart emas.)",

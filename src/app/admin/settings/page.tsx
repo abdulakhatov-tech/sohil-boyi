@@ -18,6 +18,7 @@ interface Settings {
   lat: number | null; lng: number | null; deliveryRadiusKm: number;
   etaMin: number; etaMax: number;
   autoHours: boolean; openTime: string; closeTime: string;
+  manualClosed: boolean; closedNote: string;
 }
 
 export default function SettingsPage() {
@@ -28,7 +29,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     api<{ settings: Settings }>("/api/admin/settings")
-      .then((d) => setS({ ...d.settings, autoHours: d.settings.autoHours ?? false, openTime: d.settings.openTime || "10:00", closeTime: d.settings.closeTime || "23:00" }))
+      .then((d) => setS({ ...d.settings, autoHours: d.settings.autoHours ?? false, openTime: d.settings.openTime || "10:00", closeTime: d.settings.closeTime || "23:00", manualClosed: d.settings.manualClosed ?? false, closedNote: d.settings.closedNote ?? "" }))
       .catch((e) => setError(e.message));
   }, []);
   if (!s) return <p className="text-muted">{error || "Yuklanmoqda..."}</p>;
@@ -47,6 +48,7 @@ export default function SettingsPage() {
           lat: s.lat ?? null, lng: s.lng ?? null, deliveryRadiusKm: Number(s.deliveryRadiusKm) || 0,
           etaMin: Number(s.etaMin) || 0, etaMax: Number(s.etaMax) || 0,
           autoHours: s.autoHours, openTime: s.openTime, closeTime: s.closeTime,
+          manualClosed: s.manualClosed, closedNote: s.closedNote ?? "",
         },
       });
       setS(settings);
@@ -69,6 +71,27 @@ export default function SettingsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">Sozlamalar</h1>
+
+      <Card className={`space-y-3 ${s.manualClosed ? "border-red-500/40 bg-red-500/5" : ""}`}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-bold">{s.manualClosed ? "🔴 Do'kon hozir yopiq (vaqtincha)" : "⏸️ Vaqtincha yopish"}</div>
+            <div className="text-sm text-muted">
+              Ish vaqti bo&apos;lsa ham do&apos;konni darhol yopadi (shaxsiy sabab, tanaffus va h.k.). Mijozlar &quot;Vaqtincha yopiq&quot; deb ko&apos;radi va buyurtma bera olmaydi. Qaytadan ochish uchun o&apos;chiring.
+            </div>
+          </div>
+          <Toggle checked={s.manualClosed} onChange={(v) => { set("manualClosed", v); save({ manualClosed: v, closedNote: s.closedNote ?? "" }); }} />
+        </div>
+        {s.manualClosed && (
+          <Label text="Mijozga izoh (ixtiyoriy)">
+            <input value={s.closedNote ?? ""} onChange={(e) => set("closedNote", e.target.value)}
+              onBlur={() => save({ manualClosed: true, closedNote: s.closedNote ?? "" })}
+              className={inputCls} maxLength={120}
+              placeholder="Masalan: Shaxsiy sabablarga ko'ra 18:00 gacha yopiqmiz" />
+          </Label>
+        )}
+        {msg && <p className="text-sm text-green-300">{msg}</p>}
+      </Card>
 
       <Card className="space-y-4">
         <div className="flex items-center justify-between gap-3">

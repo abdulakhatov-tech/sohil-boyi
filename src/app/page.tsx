@@ -81,6 +81,8 @@ const DEFAULTS = {
   address: "Zafarobod",
   workHours: "10:00 – 23:00",
   isOpen: true,
+  manualClosed: false,
+  closedNote: "",
   instagram: "",
 };
 
@@ -95,6 +97,8 @@ async function loadShop() {
       address: s.address ?? DEFAULTS.address,
       workHours: hoursText(s) || DEFAULTS.workHours,
       isOpen: isOpenNow(s),
+      manualClosed: !!s.manualClosed,
+      closedNote: s.manualClosed ? (s.closedNote ?? "") : "",
       instagram: s.instagram ?? DEFAULTS.instagram,
       botUsername: s.botUsername ?? "",
     };
